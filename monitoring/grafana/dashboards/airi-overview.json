@@ -1,0 +1,99 @@
+{
+  "uid": "airi-overview",
+  "title": "AIRI · Observabilitas layanan chat",
+  "description": "Volume chat, rasio kegagalan upstream, latensi rata-rata, dan status scrape Prometheus.",
+  "tags": ["cloud-services", "airi"],
+  "schemaVersion": 41,
+  "refresh": "30s",
+  "time": { "from": "now-30m", "to": "now" },
+  "templating": {
+    "list": [
+      {
+        "name": "prometheus_ds",
+        "label": "Sumber data",
+        "type": "datasource",
+        "query": "prometheus",
+        "refresh": 1,
+        "current": { "text": "Prometheus AIRI", "value": "airi-prometheus" }
+      }
+    ]
+  },
+  "panels": [
+    {
+      "id": 1,
+      "title": "Status scrape",
+      "description": "1 berarti endpoint merespons scrape Prometheus terakhir.",
+      "type": "stat",
+      "datasource": { "type": "prometheus", "uid": "${prometheus_ds}" },
+      "gridPos": { "h": 5, "w": 8, "x": 0, "y": 0 },
+      "fieldConfig": {
+        "defaults": {
+          "mappings": [{ "type": "value", "options": { "0": { "text": "Gagal", "color": "red" }, "1": { "text": "Aktif", "color": "green" } } }],
+          "thresholds": { "mode": "absolute", "steps": [{ "color": "red", "value": null }, { "color": "green", "value": 1 }] }
+        },
+        "overrides": []
+      },
+      "options": { "graphMode": "none", "colorMode": "value", "reduceOptions": { "calcs": ["lastNotNull"] } },
+      "targets": [
+        { "refId": "A", "expr": "min(up{job=\"airi\"})", "instant": true, "range": false, "editorMode": "code" }
+      ]
+    },
+    {
+      "id": 2,
+      "title": "Chat sukses dalam 5 menit",
+      "description": "Perkiraan jumlah chat sukses dari selisih counter.",
+      "type": "stat",
+      "datasource": { "type": "prometheus", "uid": "${prometheus_ds}" },
+      "gridPos": { "h": 5, "w": 8, "x": 8, "y": 0 },
+      "fieldConfig": { "defaults": { "decimals": 0, "color": { "mode": "fixed", "fixedColor": "green" } }, "overrides": [] },
+      "options": { "graphMode": "none", "colorMode": "value", "reduceOptions": { "calcs": ["lastNotNull"] } },
+      "targets": [
+        { "refId": "A", "expr": "sum(increase(airi_requests_total{outcome=\"success\"}[5m]))", "instant": true, "range": false, "editorMode": "code" }
+      ]
+    },
+    {
+      "id": 3,
+      "title": "Rasio kesalahan upstream",
+      "description": "Kegagalan upstream dibagi seluruh chat yang tercatat dalam 5 menit terakhir.",
+      "type": "stat",
+      "datasource": { "type": "prometheus", "uid": "${prometheus_ds}" },
+      "gridPos": { "h": 5, "w": 8, "x": 16, "y": 0 },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percent",
+          "decimals": 1,
+          "thresholds": { "mode": "absolute", "steps": [{ "color": "green", "value": null }, { "color": "orange", "value": 5 }, { "color": "red", "value": 10 }] }
+        },
+        "overrides": []
+      },
+      "options": { "graphMode": "none", "colorMode": "value", "reduceOptions": { "calcs": ["lastNotNull"] } },
+      "targets": [
+        { "refId": "A", "expr": "100 * sum(rate(airi_requests_total{outcome=\"upstream_error\"}[5m])) / (sum(rate(airi_requests_total[5m])) > 0)", "instant": true, "range": false, "editorMode": "code" }
+      ]
+    },
+    {
+      "id": 4,
+      "title": "Laju chat per menit",
+      "description": "Laju per hasil dalam jendela 5 menit.",
+      "type": "timeseries",
+      "datasource": { "type": "prometheus", "uid": "${prometheus_ds}" },
+      "gridPos": { "h": 9, "w": 12, "x": 0, "y": 5 },
+      "fieldConfig": { "defaults": { "min": 0, "unit": "suffix: chat/mnt", "custom": { "lineWidth": 2, "fillOpacity": 12, "showPoints": "never" } }, "overrides": [] },
+      "targets": [
+        { "refId": "A", "expr": "60 * sum by(outcome) (rate(airi_requests_total[5m]))", "legendFormat": "{{outcome}}", "range": true, "editorMode": "code" }
+      ]
+    },
+    {
+      "id": 5,
+      "title": "Rata-rata durasi chat sukses",
+      "description": "Perubahan jumlah detik dibagi perubahan jumlah chat sukses dalam jendela 5 menit.",
+      "type": "timeseries",
+      "datasource": { "type": "prometheus", "uid": "${prometheus_ds}" },
+      "gridPos": { "h": 9, "w": 12, "x": 12, "y": 5 },
+      "fieldConfig": { "defaults": { "min": 0, "unit": "s", "decimals": 2, "color": { "mode": "fixed", "fixedColor": "blue" }, "custom": { "lineWidth": 2, "fillOpacity": 12, "showPoints": "never" } }, "overrides": [] },
+      "targets": [
+        { "refId": "A", "expr": "sum(rate(airi_request_duration_seconds_sum{outcome=\"success\"}[5m])) / (sum(rate(airi_request_duration_seconds_count{outcome=\"success\"}[5m])) > 0)", "legendFormat": "Detik per chat sukses", "range": true, "editorMode": "code" }
+      ]
+    }
+  ]
+}

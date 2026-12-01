@@ -1,0 +1,12 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": "vite",
+  "buildCommand": "pnpm run build:web",
+  "outputDirectory": "apps/stage-web/dist",
+  "functions": {
+    "api/hf/v1/chat/completions.ts": { "maxDuration": 120 }
+  },
+  "rewrites": [
+    { "source": "/((?!api/).*)", "destination": "/index.html" }
+  ]
+}
