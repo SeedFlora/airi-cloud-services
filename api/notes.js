@@ -3,7 +3,7 @@ import { ApiError, errorResponse, isRecord, json, methodNotAllowed, readJson } f
 import { requireSession, reserveRequest, sessionData } from './_lib/supabase.js'
 
 export default {
-  async fetch(request: Request) {
+  async fetch(request) {
     if (request.method !== 'POST')
       return methodNotAllowed('POST')
 
@@ -17,7 +17,7 @@ export default {
 
       await reserveRequest(session.userId)
       const vector = await embed(`${title}\n${content}`, request.signal)
-      const rows: unknown = await sessionData('cloud_documents?select=id,title,created_at', session, {
+      const rows = await sessionData('cloud_documents?select=id,title,created_at', session, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', Prefer: 'return=representation' },
         body: JSON.stringify({ title, content, embedding: JSON.stringify(vector) }),

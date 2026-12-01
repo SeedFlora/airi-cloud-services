@@ -2,8 +2,8 @@ import { ApiError, bearerToken, isRecord } from './http.js'
 
 const DATABASE_TIMEOUT = 7_000
 
-export type Session = { token: string, userId: string }
-export type ChatOutcome = 'success' | 'upstream_error' | 'client_cancelled'
+/** @typedef {{ token: string, userId: string }} Session */
+/** @typedef {'success' | 'upstream_error' | 'client_cancelled'} ChatOutcome */
 
 function supabaseUrl() {
   const url = process.env.SUPABASE_URL || process.env.VITE_SUPABASE_URL
@@ -19,7 +19,7 @@ function publishableKey() {
   return key
 }
 
-async function fetchSupabase(path: string, init: RequestInit) {
+async function fetchSupabase(path, init) {
   try {
     return await fetch(`${supabaseUrl()}${path}`, {
       ...init,
@@ -34,7 +34,8 @@ async function fetchSupabase(path: string, init: RequestInit) {
   }
 }
 
-export async function requireSession(request: Request): Promise<Session> {
+/** @param {Request} request @returns {Promise<Session>} */
+export async function requireSession(request) {
   const token = bearerToken(request)
   if (!token)
     throw new ApiError(401, 'Masuk untuk menggunakan layanan kelas.')
@@ -47,11 +48,11 @@ export async function requireSession(request: Request): Promise<Session> {
   if (!result.ok)
     throw new ApiError(503, 'Supabase Auth tidak dapat memeriksa sesi.')
 
-  const user: unknown = await result.json()
+  const user = await result.json()
   if (!isRecord(user) || typeof user.id !== 'string' || user.is_anonymous === true)
     throw new ApiError(401, 'Masuk dengan akun kelas untuk melanjutkan.')
   const session = { token, userId: user.id }
-  const member: unknown = await sessionData('rpc/is_airi_classroom_member', session, {
+  const member = await sessionData('rpc/is_airi_classroom_member', session, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: '{}',
@@ -63,7 +64,8 @@ export async function requireSession(request: Request): Promise<Session> {
   return session
 }
 
-export async function sessionData(path: string, session: Session, init?: RequestInit) {
+/** @param {string} path @param {Session} session @param {RequestInit} [init] */
+export async function sessionData(path, session, init) {
   const headers = new Headers(init?.headers)
   headers.set('apikey', publishableKey())
   headers.set('Authorization', `Bearer ${session.token}`)
@@ -77,7 +79,7 @@ export async function sessionData(path: string, session: Session, init?: Request
   return result.json()
 }
 
-async function adminRpc(name: string, params: Record<string, unknown>) {
+async function adminRpc(name, params) {
   const key = process.env.SUPABASE_SECRET_KEY || process.env.SUPABASE_SERVICE_ROLE_KEY
   if (!key)
     throw new ApiError(503, 'Layanan kuota dan metrik belum dikonfigurasi.')
@@ -95,8 +97,8 @@ async function adminRpc(name: string, params: Record<string, unknown>) {
   return result.status === 204 ? null : result.json()
 }
 
-export async function reserveRequest(userId: string) {
-  const allowed: unknown = await adminRpc('reserve_airi_request', { p_user_id: userId })
+export async function reserveRequest(userId) {
+  const allowed = await adminRpc('reserve_airi_request', { p_user_id: userId })
   if (allowed !== true) {
     if (allowed === false)
       throw new ApiError(429, 'Batas pemakaian AI tercapai. Coba lagi nanti.')
@@ -104,7 +106,8 @@ export async function reserveRequest(userId: string) {
   }
 }
 
-export async function recordResult(outcome: ChatOutcome, start: number) {
+/** @param {ChatOutcome} outcome @param {number} start */
+export async function recordResult(outcome, start) {
   try {
     await adminRpc('record_airi_result', { p_outcome: outcome, p_ms: Math.round(performance.now() - start) })
   }

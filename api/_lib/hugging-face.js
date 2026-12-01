@@ -4,12 +4,12 @@ export const CHAT_MODEL = 'openai/gpt-oss-20b'
 const EMBEDDING_MODEL = 'ibm-granite/granite-embedding-97m-multilingual-r2'
 const HF_ROUTER = 'https://router.huggingface.co'
 
-async function inference(path: string, body: unknown, signal: AbortSignal) {
+async function inference(path, body, signal) {
   const token = process.env.HF_TOKEN
   if (!token)
     throw new ApiError(503, 'Token inferensi Hugging Face belum dikonfigurasi.')
 
-  let upstream: Response
+  let upstream
   try {
     upstream = await fetch(`${HF_ROUTER}${path}`, {
       method: 'POST',
@@ -33,13 +33,14 @@ async function inference(path: string, body: unknown, signal: AbortSignal) {
   return upstream
 }
 
-export async function embed(text: string, signal: AbortSignal): Promise<number[]> {
+/** @param {string} text @param {AbortSignal} signal @returns {Promise<number[]>} */
+export async function embed(text, signal) {
   const response = await inference(`/hf-inference/models/${EMBEDDING_MODEL}/pipeline/feature-extraction`, {
     inputs: text,
     parameters: { normalize: true, truncate: true },
   }, AbortSignal.any([signal, AbortSignal.timeout(15_000)]))
-  const value: unknown = await response.json()
-  const vector: unknown = Array.isArray(value) && value.length === 1 ? value[0] : value
+  const value = await response.json()
+  const vector = Array.isArray(value) && value.length === 1 ? value[0] : value
 
   if (!Array.isArray(vector) || vector.length !== 384 || !vector.every(dimension => typeof dimension === 'number' && Number.isFinite(dimension)))
     throw new ApiError(502, 'Model embedding mengembalikan vektor yang tidak valid.')
@@ -48,7 +49,7 @@ export async function embed(text: string, signal: AbortSignal): Promise<number[]
   return vector
 }
 
-export function requestChat(messages: { role: string, content: string }[], stream: boolean, signal: AbortSignal) {
+export function requestChat(messages, stream, signal) {
   return inference('/v1/chat/completions', {
     model: CHAT_MODEL,
     messages,

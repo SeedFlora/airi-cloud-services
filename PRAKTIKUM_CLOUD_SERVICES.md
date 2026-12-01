@@ -24,6 +24,7 @@ Di Vercel, pilih **Add New → Project**, lalu impor repository GitHub. Pakai ro
 | Variable | Jenis | Nilai |
 | --- | --- | --- |
 | `ENABLE_EXPERIMENTAL_COREPACK` | Config | `1` |
+| `ONNXRUNTIME_NODE_INSTALL_CUDA` | Config | `skip` untuk build tanpa CUDA |
 | `VITE_CLASSROOM_MODE` | Config | `1` |
 | `VITE_SUPABASE_URL` | Config | URL project Supabase |
 | `VITE_SUPABASE_PUBLISHABLE_KEY` | Config | Publishable key Supabase |

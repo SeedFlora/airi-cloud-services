@@ -3,7 +3,7 @@ import { errorResponse, json, methodNotAllowed } from '../../_lib/http.js'
 import { requireSession } from '../../_lib/supabase.js'
 
 export default {
-  async fetch(request: Request) {
+  async fetch(request) {
     if (request.method !== 'GET')
       return methodNotAllowed('GET')
 

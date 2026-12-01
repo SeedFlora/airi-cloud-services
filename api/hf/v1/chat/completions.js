@@ -1,4 +1,3 @@
-import type { ChatOutcome, Session } from '../../../_lib/supabase.js'
 import { embed, requestChat } from '../../../_lib/hugging-face.js'
 import { ApiError, errorResponse, isRecord, json, methodNotAllowed, readJson } from '../../../_lib/http.js'
 import { recordResult, requireSession, reserveRequest, sessionData } from '../../../_lib/supabase.js'
@@ -6,7 +5,7 @@ import { recordResult, requireSession, reserveRequest, sessionData } from '../..
 const allowedRoles = new Set(['system', 'developer', 'user', 'assistant'])
 const MAX_CHAT_BYTES = 48_000
 
-function getText(content: unknown) {
+function getText(content) {
   if (typeof content === 'string')
     return content
   if (Array.isArray(content) && content.every(part => isRecord(part) && part.type === 'text' && typeof part.text === 'string'))
@@ -14,7 +13,7 @@ function getText(content: unknown) {
   throw new ApiError(400, 'Chat kelas mendukung pesan teks.')
 }
 
-function validateMessages(messages: unknown) {
+function validateMessages(messages) {
   if (!Array.isArray(messages) || messages.length === 0 || messages.length > 40)
     throw new ApiError(400, 'Kirim antara 1 dan 40 pesan teks.')
 
@@ -31,13 +30,13 @@ function validateMessages(messages: unknown) {
   return cleaned
 }
 
-async function findContext(session: Session, query: string, signal: AbortSignal) {
-  const existing: unknown = await sessionData('cloud_documents?select=id&limit=1', session)
+async function findContext(session, query, signal) {
+  const existing = await sessionData('cloud_documents?select=id&limit=1', session)
   if (!Array.isArray(existing) || existing.length === 0)
     return ''
 
   const vector = await embed(query, signal)
-  const matches: unknown = await sessionData('rpc/match_cloud_documents', session, {
+  const matches = await sessionData('rpc/match_cloud_documents', session, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ query_embedding: JSON.stringify(vector), match_count: 4 }),
@@ -58,17 +57,17 @@ async function findContext(session: Session, query: string, signal: AbortSignal)
     + JSON.stringify(references)
 }
 
-function streamedResponse(body: ReadableStream<Uint8Array>, record: (outcome: ChatOutcome) => Promise<void>, signal: AbortSignal) {
+function streamedResponse(body, record, signal) {
   const upstream = body.getReader()
   let recorded = false
-  async function finish(outcome: ChatOutcome) {
+  async function finish(outcome) {
     if (recorded)
       return
     recorded = true
     await record(outcome)
   }
 
-  const stream = new ReadableStream<Uint8Array>({
+  const stream = new ReadableStream({
     async pull(controller) {
       try {
         const { done, value } = await upstream.read()
@@ -93,7 +92,7 @@ function streamedResponse(body: ReadableStream<Uint8Array>, record: (outcome: Ch
 }
 
 export default {
-  async fetch(request: Request) {
+  async fetch(request) {
     if (request.method !== 'POST')
       return methodNotAllowed('POST')
 
@@ -131,7 +130,7 @@ export default {
         return streamedResponse(upstream.body, outcome => recordResult(outcome, start), request.signal)
       }
 
-      const completion: unknown = await upstream.json()
+      const completion = await upstream.json()
       if (!isRecord(completion) || !Array.isArray(completion.choices) || !completion.choices.length)
         throw new ApiError(502, 'Hugging Face tidak mengembalikan hasil chat.')
       await recordResult('success', start)

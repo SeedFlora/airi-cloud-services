@@ -4,11 +4,11 @@ import { readMetrics } from './_lib/supabase.js'
 
 const outcomes = ['success', 'upstream_error', 'client_cancelled']
 
-function hash(value: string) {
+function hash(value) {
   return createHash('sha256').update(value).digest()
 }
 
-function metricNumber(value: unknown) {
+function metricNumber(value) {
   if ((typeof value === 'number' || typeof value === 'string') && /^\d+$/.test(String(value))) {
     const parsed = Number(value)
     if (Number.isFinite(parsed))
@@ -18,7 +18,7 @@ function metricNumber(value: unknown) {
 }
 
 export default {
-  async fetch(request: Request) {
+  async fetch(request) {
     if (request.method !== 'GET')
       return methodNotAllowed('GET')
 
@@ -30,10 +30,10 @@ export default {
       if (!token || !timingSafeEqual(hash(token), hash(secret)))
         throw new ApiError(401, 'Akses metrik ditolak.')
 
-      const raw: unknown = await readMetrics()
+      const raw = await readMetrics()
       if (!isRecord(raw) || !Array.isArray(raw.results))
         throw new ApiError(503, 'Data metrik belum tersedia.')
-      const results: unknown[] = raw.results
+      const results = raw.results
       const data = outcomes.map((outcome) => {
         const row = results.find(item => isRecord(item) && item.outcome === outcome)
         return isRecord(row)

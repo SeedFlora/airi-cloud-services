@@ -4,7 +4,7 @@
   "buildCommand": "pnpm run build:web",
   "outputDirectory": "apps/stage-web/dist",
   "functions": {
-    "api/hf/v1/chat/completions.ts": { "maxDuration": 120 }
+    "api/hf/v1/chat/completions.js": { "maxDuration": 120 }
   },
   "rewrites": [
     { "source": "/((?!api/).*)", "destination": "/index.html" }
