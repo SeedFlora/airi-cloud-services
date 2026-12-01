@@ -1,0 +1,80 @@
+name: Build AIRI for Hugging Face Spaces
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      ONNXRUNTIME_NODE_INSTALL_CUDA: skip
+      NODE_OPTIONS: --max-old-space-size=4608
+      TURBO_CONCURRENCY: '2'
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          lfs: true
+          persist-credentials: false
+
+      - uses: pnpm/setup@v2
+        with:
+          runtime: node@26.12.1
+          install: false
+
+      - name: Validate public build configuration
+        env:
+          VITE_SUPABASE_URL: ${{ vars.VITE_SUPABASE_URL }}
+          VITE_SUPABASE_PUBLISHABLE_KEY: ${{ vars.VITE_SUPABASE_PUBLISHABLE_KEY }}
+        run: |
+          [[ "$VITE_SUPABASE_URL" =~ ^https://[a-z0-9]+\.supabase\.co/?$ ]]
+          [[ "$VITE_SUPABASE_PUBLISHABLE_KEY" =~ ^sb_publishable_[A-Za-z0-9_-]+$ ]]
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Build the Vue frontend
+        run: pnpm run build:web --env-mode=loose
+        env:
+          TARGET_HUGGINGFACE_SPACE: 'true'
+          VITE_APP_TARGET_HUGGINGFACE_SPACE: 'true'
+          VITE_CLASSROOM_MODE: '1'
+          VITE_CLASSROOM_LOCAL_AI: '1'
+          VITE_CLASSROOM_API_ORIGIN: https://airi-cloud-services.vercel.app
+          VITE_SUPABASE_URL: ${{ vars.VITE_SUPABASE_URL }}
+          VITE_SUPABASE_PUBLISHABLE_KEY: ${{ vars.VITE_SUPABASE_PUBLISHABLE_KEY }}
+
+      - name: Prepare the Static Space package
+        run: |
+          dist=apps/stage-web/dist
+          test -s "$dist/index.html"
+          test -z "$(find "$dist" -type f -iname '*codex*' -print -quit)"
+          cp LICENSE "$dist/LICENSE"
+          cat > "$dist/README.md" <<'EOF'
+          ---
+          title: AIRI Cloud Services
+          emoji: 🧠
+          colorFrom: indigo
+          colorTo: blue
+          sdk: static
+          app_file: index.html
+          license: mit
+          ---
+
+          # AIRI Cloud Services
+
+          AIRI untuk praktikum BINUS dengan tampilan Vue, login kelas, dan catatan privat.
+
+          [AIRI di Vercel](https://airi-cloud-services.vercel.app) · [Proyek AIRI](https://github.com/moeru-ai/airi)
+          EOF
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: airi-hf-static
+          path: apps/stage-web/dist/
+          if-no-files-found: error
+          retention-days: 1
+          compression-level: 3

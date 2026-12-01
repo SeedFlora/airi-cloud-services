@@ -1,5 +1,5 @@
 import { embed, requestChat } from '../../../_lib/hugging-face.js'
-import { ApiError, errorResponse, isRecord, json, methodNotAllowed, readJson } from '../../../_lib/http.js'
+import { ApiError, errorResponse, isRecord, json, methodNotAllowed, readJson, withClassroomCors } from '../../../_lib/http.js'
 import { recordResult, requireSession, reserveRequest, sessionData } from '../../../_lib/supabase.js'
 
 const allowedRoles = new Set(['system', 'developer', 'user', 'assistant'])
@@ -92,7 +92,7 @@ function streamedResponse(body, record, signal) {
 }
 
 export default {
-  async fetch(request) {
+  fetch: withClassroomCors('POST', async (request) => {
     if (request.method !== 'POST')
       return methodNotAllowed('POST')
 
@@ -141,5 +141,5 @@ export default {
         await recordResult(request.signal.aborted ? 'client_cancelled' : 'upstream_error', start)
       return errorResponse(error)
     }
-  },
+  }),
 }

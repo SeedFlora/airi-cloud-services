@@ -1,9 +1,9 @@
 import { CHAT_MODEL } from '../../_lib/hugging-face.js'
-import { errorResponse, json, methodNotAllowed } from '../../_lib/http.js'
+import { errorResponse, json, methodNotAllowed, withClassroomCors } from '../../_lib/http.js'
 import { requireSession } from '../../_lib/supabase.js'
 
 export default {
-  async fetch(request) {
+  fetch: withClassroomCors('GET', async (request) => {
     if (request.method !== 'GET')
       return methodNotAllowed('GET')
 
@@ -14,5 +14,5 @@ export default {
     catch (error) {
       return errorResponse(error)
     }
-  },
+  }),
 }

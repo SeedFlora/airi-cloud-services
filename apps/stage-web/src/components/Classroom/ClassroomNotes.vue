@@ -1,7 +1,8 @@
 <script setup lang="ts">
 import { ref } from 'vue'
 
-import { classroomClient } from '../../modules/classroom'
+import { classroomClient, saveClassroomNote } from '../../modules/classroom'
+import { classroomLocalError, classroomLocalProgress } from '../../modules/classroom-local-fetch'
 
 defineProps<{ signingOut: boolean, accountError: string }>()
 defineEmits<{ signOut: [] }>()
@@ -57,11 +58,7 @@ async function saveNote() {
   saving.value = true
   error.value = ''
   try {
-    const response = await fetch('/api/notes', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ title: title.value.trim(), content: content.value.trim() }),
-    })
+    const response = await saveClassroomNote(title.value.trim(), content.value.trim())
 
     if (!response.ok) {
       const result = await response.json().catch(() => undefined)
@@ -109,6 +106,11 @@ async function deleteNote(note: Note) {
     <button type="button" aria-haspopup="dialog" @click="openNotes">Catatan saya</button>
     <button type="button" :disabled="signingOut" @click="$emit('signOut')">Keluar</button>
     <p v-if="accountError" class="classroom-notes__error" role="alert">{{ accountError }}</p>
+    <p v-if="classroomLocalError" class="classroom-notes__error" role="alert">{{ classroomLocalError }}</p>
+    <p v-if="classroomLocalProgress && !saving" class="classroom-actions__status" role="status">
+      {{ classroomLocalProgress.status }}
+      <span v-if="Number.isFinite(classroomLocalProgress.progress)">{{ Math.round(classroomLocalProgress.progress ?? 0) }}%</span>
+    </p>
   </aside>
 
   <dialog ref="notesDialog" class="classroom-notes" aria-labelledby="classroom-notes-title" lang="id">
@@ -130,6 +132,10 @@ async function deleteNote(note: Note) {
       <button type="submit" :disabled="saving || loading || !!deleting || !title.trim() || !content.trim()">
         {{ saving ? 'Menyimpan…' : 'Simpan catatan' }}
       </button>
+      <p v-if="saving && classroomLocalProgress" role="status">
+        {{ classroomLocalProgress.status }}
+        <span v-if="Number.isFinite(classroomLocalProgress.progress)">{{ Math.round(classroomLocalProgress.progress ?? 0) }}%</span>
+      </p>
     </form>
 
     <p v-if="error" class="classroom-notes__error" role="alert">{{ error }}</p>
@@ -197,6 +203,13 @@ async function deleteNote(note: Note) {
 .classroom-actions button:disabled,
 .classroom-notes button:disabled {
   opacity: .65;
+}
+
+.classroom-actions__status,
+.classroom-actions .classroom-notes__error {
+  width: 100%;
+  padding: .25rem .7rem .45rem;
+  font-size: .875rem;
 }
 
 .classroom-actions button:focus-visible,

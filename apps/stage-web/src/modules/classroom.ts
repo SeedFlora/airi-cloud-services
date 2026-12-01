@@ -1,18 +1,30 @@
 import type { Session } from '@supabase/supabase-js'
 
+import { isEnvTruthy } from '@proj-airi/stage-shared'
 import { useConsciousnessStore } from '@proj-airi/stage-ui/stores/modules/consciousness'
 import { useProviderConfigStore } from '@proj-airi/stage-ui/stores/providers/config'
 import { useProviderStore } from '@proj-airi/stage-ui/stores/providers/provider'
 import { createClient } from '@supabase/supabase-js'
 import { computed, shallowRef } from 'vue'
 
+import { classroomLocalChat, classroomLocalModel, classroomLocalModels, classroomLocalNote } from './classroom-local-fetch'
+
 export const classroomMode = import.meta.env.VITE_CLASSROOM_MODE === '1'
-export const classroomModel = 'openai/gpt-oss-20b'
+const classroomLocalAi = import.meta.env.VITE_CLASSROOM_LOCAL_AI === '1'
+export const classroomModel = classroomLocalAi ? classroomLocalModel : 'openai/gpt-oss-20b'
+
+const spaceOrigin = 'https://budijuarto-airi-cloud-services.static.hf.space'
+const productionApiOrigin = 'https://airi-cloud-services.vercel.app'
+const spaceBuild = isEnvTruthy(import.meta.env.VITE_APP_TARGET_HUGGINGFACE_SPACE)
+const configuredApiOrigin = import.meta.env.VITE_CLASSROOM_API_ORIGIN
+const classroomApiOrigin = spaceBuild
+  ? (window.location.origin === spaceOrigin && configuredApiOrigin === productionApiOrigin ? productionApiOrigin : undefined)
+  : window.location.origin
 
 const supabaseUrl = import.meta.env.VITE_SUPABASE_URL
 const publishableKey = import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY
 
-export const classroomClient = classroomMode && supabaseUrl && publishableKey
+export const classroomClient = classroomMode && classroomApiOrigin && supabaseUrl && publishableKey
   ? createClient(supabaseUrl, publishableKey, {
       auth: { detectSessionInUrl: false, storage: window.sessionStorage },
     })
@@ -22,41 +34,76 @@ export const classroomSession = shallowRef<Session | null>(null)
 export const classroomOwner = computed(() => classroomSession.value ? `classroom:${classroomSession.value.user.id}` : null)
 
 const apiPath = '/api/hf/v1'
-const apiRoutes = new Set([`${apiPath}/models`, `${apiPath}/chat/completions`, '/api/notes'])
+const notesPath = '/api/notes'
+const apiRoutes = new Set([`${apiPath}/models`, `${apiPath}/chat/completions`, notesPath])
 const providerId = 'classroom-hf'
 
-/** The local deployment owns these endpoints. Other AIRI providers retain their usual transport. */
+export function saveClassroomNote(title: string, content: string) {
+  if (!classroomApiOrigin)
+    return Promise.resolve(Response.json({ error: { message: 'API kelas belum dikonfigurasi.' } }, { status: 503 }))
+
+  return fetch(new URL(notesPath, classroomApiOrigin), {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ title, content }),
+  })
+}
+
+/** Attach the session only to the three classroom routes on the configured origin. */
 export function installClassroomTransport() {
-  if (!classroomClient)
+  if (!classroomClient || !classroomApiOrigin || !supabaseUrl || !publishableKey)
     return
 
   const auth = classroomClient.auth
+  const projectUrl = supabaseUrl
+  const publicKey = publishableKey
   const fetchDefault = window.fetch.bind(window)
   window.fetch = async (input, init) => {
     const resource = input instanceof Request ? input.url : input
     const url = new URL(resource, window.location.href)
-    if (url.origin !== window.location.origin || !apiRoutes.has(url.pathname))
+    if (url.origin !== classroomApiOrigin || url.username || url.password || !apiRoutes.has(url.pathname))
       return fetchDefault(input, init)
 
     const { data } = await auth.getSession()
     if (!data.session)
       return Response.json({ error: { message: 'Masuk kembali untuk melanjutkan.' } }, { status: 401 })
 
+    if (classroomLocalAi) {
+      if (classroomSession.value?.user.id !== data.session.user.id)
+        return Response.json({ error: { message: 'Akun ini belum memiliki akses ke kelas AIRI.' } }, { status: 403 })
+
+      const request = new Request(input instanceof Request ? input : url, init)
+      const modelsPath = `${apiPath}/models`
+      const method = url.pathname === modelsPath ? 'GET' : 'POST'
+      if (request.method !== method)
+        return Response.json({ error: { message: 'Metode HTTP tidak didukung.' } }, { status: 405, headers: { Allow: method } })
+      if (url.pathname === modelsPath)
+        return classroomLocalModels()
+
+      // Pin the data request to the same user's token even if the browser session changes while weights load.
+      const token = data.session.access_token
+      const client = createClient(projectUrl, publicKey, { accessToken: async () => token })
+      return url.pathname === notesPath ? classroomLocalNote(request, client) : classroomLocalChat(request, client)
+    }
+
     const headers = new Headers(init?.headers ?? (input instanceof Request ? input.headers : undefined))
     headers.set('Authorization', `Bearer ${data.session.access_token}`)
-    return fetchDefault(input, { ...init, headers, redirect: 'error' })
+    return fetchDefault(input, { ...init, headers, credentials: 'omit', redirect: 'error' })
   }
 }
 
 /** Stores only the endpoint and model selection in AIRI's local provider settings. */
 export async function configureClassroomProvider() {
+  if (!classroomApiOrigin)
+    return
+
   const configStore = useProviderConfigStore()
   const providers = useProviderStore()
   const consciousness = useConsciousnessStore()
   const config = {
     api: 'chat-completions',
     apiKey: '',
-    baseUrl: new URL(apiPath, window.location.origin).href,
+    baseUrl: new URL(apiPath, classroomApiOrigin).href,
     model: classroomModel,
   }
 

@@ -118,7 +118,7 @@ async function signOut() {
     <section class="classroom-entry__content" aria-labelledby="classroom-title">
       <h1 id="classroom-title">Masuk ke kelas</h1>
       <p>Gunakan akun kelas untuk membuka chat AIRI dan catatan pribadi.</p>
-      <p v-if="!classroomClient" role="alert">Konfigurasi Supabase kelas belum tersedia.</p>
+      <p v-if="!classroomClient" role="alert">Konfigurasi API atau Supabase kelas belum tersedia.</p>
       <p v-else-if="loadingSession || checkingMembership" role="status">Memeriksa akses kelas…</p>
       <div v-else-if="candidate" class="classroom-entry__form">
         <p v-if="membershipError" class="classroom-entry__error" role="alert">{{ membershipError }}</p>

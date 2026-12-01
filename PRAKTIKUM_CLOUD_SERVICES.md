@@ -1,6 +1,6 @@
 # Praktikum Penutup Cloud Services
 
-Praktikum BINUS ini menjalankan Project AIRI sebagai aplikasi chat yang mencari konteks dari catatan pemilik akun. GitHub menyimpan source. Vercel membangun AIRI (Vue/Vite) dan menjalankan API. Supabase menangani login, PostgreSQL dengan pgvector, dan metrik yang bertahan antar-invocation. Hugging Face menangani inferensi chat dan embedding. Prometheus mengumpulkan metrik, Grafana menampilkannya.
+Praktikum BINUS ini menjalankan Project AIRI sebagai aplikasi chat yang mencari konteks dari catatan pemilik akun. GitHub menyimpan source. Vercel menjalankan AIRI dan API. Hugging Face Static Space menayangkan build Vue AIRI dan Hub menyediakan model publik. Transformers.js menjalankan chat dan embedding di browser. Supabase menangani login, PostgreSQL dengan pgvector, dan metrik server. Prometheus mengumpulkan metrik, lalu Grafana menampilkannya.
 
 ## 1. Siapkan source
 
@@ -15,9 +15,9 @@ Buat project kosong jika tersedia. Di SQL Editor, jalankan semua file dalam `sup
 
 Gunakan [panduan Supabase](supabase/README.md) untuk menjalankan pemeriksaan RLS. Ambil Project URL dan publishable key untuk frontend. Gunakan secret key Supabase untuk RPC kuota dan metrik server. Aplikasi mengirim JWT pemilik akun ke operasi catatan agar Postgres menerapkan RLS.
 
-## 3. Siapkan Hugging Face dan Vercel
+## 3. Siapkan Vercel dan Hugging Face Static Space
 
-Buka model `openai/gpt-oss-20b` di Hub dan pastikan Inference Providers tersedia. Buat token fine-grained dengan izin **Make calls to Inference Providers**. Periksa saldo atau entitlement inferensi pada akun. Server memakai model chat ini dan model embedding `ibm-granite/granite-embedding-97m-multilingual-r2`.
+Frontend AIRI menggunakan Vue. Browser menjalankan model Qwen2.5-0.5B-Instruct dan model embedding Granite ONNX 384 dimensi melalui Transformers.js dan WASM CPU. Bobot diambil dari Hugging Face Hub saat pertama digunakan. Siapkan koneksi yang cukup untuk transfer sekitar 600 MB dan perangkat dengan RAM yang memadai. Model publik ini dapat diambil tanpa token inferensi. Rute API server yang lama tetap tersedia untuk mode inferensi terkelola bila lab membutuhkannya.
 
 Di Vercel, pilih **Add New → Project**, lalu impor repository GitHub. Pakai root repository, preset Vite, Node.js 26, `pnpm run build:web` dan `apps/stage-web/dist`. File `vercel.json` sudah menetapkan build dan fallback rute Vue.
 
@@ -26,25 +26,31 @@ Di Vercel, pilih **Add New → Project**, lalu impor repository GitHub. Pakai ro
 | `ENABLE_EXPERIMENTAL_COREPACK` | Config | `1` |
 | `ONNXRUNTIME_NODE_INSTALL_CUDA` | Config | `skip` untuk build tanpa CUDA |
 | `VITE_CLASSROOM_MODE` | Config | `1` |
+| `VITE_CLASSROOM_LOCAL_AI` | Config | `1` agar inferensi berjalan di browser |
 | `VITE_SUPABASE_URL` | Config | URL project Supabase |
 | `VITE_SUPABASE_PUBLISHABLE_KEY` | Config | Publishable key Supabase |
 | `SUPABASE_SECRET_KEY` | Secret | Secret key Supabase |
-| `HF_TOKEN` | Secret | Token Hugging Face khusus inferensi |
 | `METRICS_TOKEN` | Secret | Token acak yang sama pada scraper, minimal 32 byte acak |
 
-Simpan variabel untuk Production. Jika memakai Preview, buat konfigurasi dan token khusus Preview atau uji Production. Deploy dan cek status Ready, URL production, serta log build. Buat deployment baru setelah setiap perubahan variabel. Gunakan bearer yang sesuai pada setiap endpoint. `HF_TOKEN` hanya tersedia pada function server.
+Simpan variabel untuk Production. Deploy dan cek status Ready, URL Production, serta log build. Buat deployment baru setelah perubahan variabel.
+
+1. Di Hugging Face pilih **New Space**, SDK **Static**, lalu buat Space. Alamat demo memakai domain `budijuarto-airi-cloud-services.static.hf.space`. Untuk Space lain, sesuaikan origin yang diizinkan di server dan transport Vue.
+2. Di GitHub pilih **Settings → Secrets and variables → Actions → Variables**. Masukkan `VITE_SUPABASE_URL` dan `VITE_SUPABASE_PUBLISHABLE_KEY`. Keduanya adalah konfigurasi publik. Pertahankan kunci layanan Supabase dan token scraper sebagai Secret Vercel.
+3. Buka **Actions → Build AIRI for Hugging Face Spaces → Run workflow**. Unduh artefak `airi-hf-static` dan ekstrak pada drive dengan ruang cukup.
+4. Unggah isi artefak ke root Space. Gunakan `hf upload <namespace>/<space> <folder-dist> --repo-type space`. Metadata artefak memakai `sdk: static` dan `app_file: index.html`. Simpan kredensial akun unggah di CLI lokal.
+5. Buka **App** pada Space. Login ulang jika sudah login pada Vercel, karena kedua alamat menyimpan sesi secara terpisah.
 
 ## 4. Uji login, RAG, dan isolasi data
 
-1. Buka URL deployment dalam browser tanpa sesi. Pastikan halaman meminta login. GET `/api/hf/v1/models` tanpa bearer mengembalikan 401.
+1. Buka URL Vercel dan Hugging Face pada browser tanpa sesi. Pastikan halaman meminta login. GET `/api/hf/v1/models` langsung ke Vercel tanpa bearer mengembalikan 401.
 2. Masuk sebagai akun A. Simpan catatan berjudul **Prosedur perpustakaan** dengan isi latihan **Kode uji rak buku adalah ANGGREK-247**.
-3. Tanya **Apa kode uji rak buku menurut catatan saya?** Periksa bahwa jawaban memakai catatan. Simpan hanya data contoh dalam latihan karena pertanyaan dan cuplikan relevan dikirim ke layanan inferensi.
+3. Tanya **Apa kode uji rak buku menurut catatan saya?** Tunggu model siap di browser. Periksa jawaban dan bandingkan dengan isi catatan. Browser melakukan inferensi, sedangkan Supabase menerima vektor untuk pencarian catatan berdasarkan kebijakan RLS.
 4. Keluar dari A. Masuk sebagai B menggunakan profil terpisah atau jendela privat. Catatan A tidak terlihat. Pertanyaan yang sama tidak boleh mengambil konteks catatan A.
 5. Verifikasi kebijakan melalui tes SQL. Kemampuan menggunakan aplikasi dan izin membaca baris adalah pemeriksaan terpisah.
 
 ## 5. Amati deployment
 
-Vercel menjalankan endpoint `/api/metrics`. Jalankan Prometheus dan Grafana pada mesin yang bisa menjangkau deployment, atau gunakan fitur Metrics Endpoint Grafana Cloud untuk scrape langsung. Buka [panduan monitoring](monitoring/README.md). Target Prometheus harus **UP**, dan `up{job="airi"}` harus bernilai 1. Lakukan beberapa chat uji dan periksa perubahan counter serta rerata waktu request. Rerata tidak mengukur p95. Dashboard ini tidak menggunakan histogram p95.
+Vercel menjalankan endpoint `/api/metrics`. Jalankan Prometheus dan Grafana pada mesin yang bisa menjangkau deployment, atau gunakan fitur Metrics Endpoint Grafana Cloud untuk scrape langsung. Buka [panduan monitoring](monitoring/README.md). Target Prometheus harus **UP**, dan `up{job="airi"}` harus bernilai 1. Counter chat server mengukur mode inferensi terkelola. Untuk mode lokal, gunakan DevTools browser untuk mengamati unduhan dan waktu respons.
 
 ## Bukti proyek akhir
 

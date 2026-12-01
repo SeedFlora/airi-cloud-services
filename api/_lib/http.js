@@ -21,6 +21,50 @@ export function methodNotAllowed(method) {
   return json({ error: { message: 'Metode HTTP tidak didukung.', type: 'invalid_request_error' } }, 405, { Allow: method })
 }
 
+const classroomSpaceOrigin = 'https://budijuarto-airi-cloud-services.static.hf.space'
+const allowedClassroomHeaders = ['authorization', 'content-type']
+
+/** @param {'GET' | 'POST'} method @param {(request: Request) => Response | Promise<Response>} handle */
+export function withClassroomCors(method, handle) {
+  return async function (request) {
+    const origin = request.headers.get('Origin')
+    const headers = new Headers({ Vary: 'Origin' })
+    let response
+
+    if (origin === classroomSpaceOrigin) {
+      headers.set('Access-Control-Allow-Origin', classroomSpaceOrigin)
+      if (request.method === 'OPTIONS') {
+        const requestedMethod = request.headers.get('Access-Control-Request-Method')
+        const requestedHeaders = request.headers.get('Access-Control-Request-Headers')
+          ?.split(',').map(name => name.trim().toLowerCase()) ?? []
+        headers.append('Vary', 'Access-Control-Request-Method, Access-Control-Request-Headers')
+        if (requestedMethod !== method || !requestedHeaders.every(name => allowedClassroomHeaders.includes(name))) {
+          response = errorResponse(new ApiError(403, 'Permintaan dari Space tidak diizinkan.'))
+        }
+        else {
+          headers.set('Access-Control-Allow-Methods', method)
+          headers.set('Access-Control-Allow-Headers', 'Authorization, Content-Type')
+          headers.set('Access-Control-Max-Age', '600')
+          response = new Response(null, { status: 204 })
+        }
+      }
+    }
+    else if (origin && origin !== new URL(request.url).origin) {
+      response = errorResponse(new ApiError(403, 'Origin yang meminta akses tidak diizinkan.'))
+    }
+
+    response ??= await handle(request)
+    const responseHeaders = new Headers(response.headers)
+    for (const [name, value] of headers) {
+      if (name === 'vary')
+        responseHeaders.append(name, value)
+      else
+        responseHeaders.set(name, value)
+    }
+    return new Response(response.body, { status: response.status, statusText: response.statusText, headers: responseHeaders })
+  }
+}
+
 export function bearerToken(request) {
   return request.headers.get('Authorization')?.match(/^Bearer ([^\s,]{1,8192})$/i)?.[1]
 }

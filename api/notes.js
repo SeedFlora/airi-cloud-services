@@ -1,9 +1,9 @@
 import { embed } from './_lib/hugging-face.js'
-import { ApiError, errorResponse, isRecord, json, methodNotAllowed, readJson } from './_lib/http.js'
+import { ApiError, errorResponse, isRecord, json, methodNotAllowed, readJson, withClassroomCors } from './_lib/http.js'
 import { requireSession, reserveRequest, sessionData } from './_lib/supabase.js'
 
 export default {
-  async fetch(request) {
+  fetch: withClassroomCors('POST', async (request) => {
     if (request.method !== 'POST')
       return methodNotAllowed('POST')
 
@@ -29,5 +29,5 @@ export default {
     catch (error) {
       return errorResponse(error)
     }
-  },
+  }),
 }
