@@ -111,9 +111,15 @@ async function deleteNote(note: Note) {
       {{ classroomLocalProgress.status }}
       <span v-if="Number.isFinite(classroomLocalProgress.progress)">{{ Math.round(classroomLocalProgress.progress ?? 0) }}%</span>
     </p>
-    <p v-if="classroomLocalSources.length" class="classroom-actions__status">
-      Catatan yang diberikan ke model: {{ classroomLocalSources.join(', ') }}
-    </p>
+    <details v-if="classroomLocalSources.length" class="classroom-actions__sources">
+      <summary>Cuplikan catatan rujukan ({{ classroomLocalSources.length }})</summary>
+      <ul>
+        <li v-for="source in classroomLocalSources" :key="source.id">
+          <strong>{{ source.title }}</strong>
+          <p>{{ source.content }}</p>
+        </li>
+      </ul>
+    </details>
   </aside>
 
   <dialog ref="notesDialog" class="classroom-notes" aria-labelledby="classroom-notes-title" lang="id">
@@ -209,13 +215,41 @@ async function deleteNote(note: Note) {
 }
 
 .classroom-actions__status,
+.classroom-actions__sources,
 .classroom-actions .classroom-notes__error {
   width: 100%;
   padding: .25rem .7rem .45rem;
   font-size: .875rem;
 }
 
-.classroom-actions button:focus-visible,
+.classroom-actions__sources > summary {
+  min-height: 2rem;
+  padding-block: .3rem;
+  cursor: pointer;
+  font-weight: 750;
+}
+
+.classroom-actions__sources[open] {
+  width: min(32rem, 100%);
+}
+
+.classroom-actions__sources > ul {
+  max-height: min(42dvh, 18rem);
+  overflow-y: auto;
+  overflow-wrap: anywhere;
+}
+
+.classroom-actions__sources li {
+  padding-block: .55rem;
+  border-top: 1px solid var(--class-border);
+}
+
+.classroom-actions__sources p {
+  margin-top: .15rem;
+  white-space: pre-wrap;
+}
+
+.classroom-actions :is(button, summary):focus-visible,
 .classroom-notes :focus-visible {
   outline: 2px solid var(--class-action);
   outline-offset: 2px;
