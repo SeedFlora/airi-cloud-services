@@ -20,11 +20,11 @@ import { VoiceIdKeys } from '@proj-airi/trace-kit/voice'
 import { isEqual } from 'es-toolkit'
 import { nanoid } from 'nanoid'
 import { defineStore, getActivePinia, storeToRefs } from 'pinia'
-import { computed, shallowRef, toRaw } from 'vue'
+import { computed, hasInjectionContext, inject, shallowRef, toRaw } from 'vue'
 import { useI18n } from 'vue-i18n'
 
 import { getConversationAnalyticsSurface } from '../composables'
-import { useAiriRuntimePrompt } from '../composables/use-airi-runtime-prompt'
+import { chatRuntimePromptEnabledKey, useAiriRuntimePrompt } from '../composables/use-airi-runtime-prompt'
 import { getTraceSink, LOCAL_AGENT_ACTOR } from '../composables/use-trace'
 import { useChatVision } from '../composables/vision/use-chat-vision'
 import { useVisionInference } from '../composables/vision/use-vision-inference'
@@ -264,6 +264,7 @@ export const useChatStore = defineStore('chat', () => {
   const pinia = getActivePinia()
   const { t } = useI18n()
   const runtimePrompt = useAiriRuntimePrompt()
+  const runtimePromptEnabled = !hasInjectionContext() || inject(chatRuntimePromptEnabledKey, true)
   const authStore = useAuthStore()
   const llmStore = useLLM()
   const llmToolsStore = useLlmToolsStore()
@@ -1076,7 +1077,7 @@ export const useChatStore = defineStore('chat', () => {
     getSystemPrompt: sessionSystemPrompt,
     getContextWindow: sessionId => cardStore.getCard(personaOf(sessionId))?.extensions.airi.contextWindow ?? -1,
     runtimeContextProviders: [
-      () => createRuntimePromptContext(runtimePrompt.value),
+      () => runtimePromptEnabled ? createRuntimePromptContext(runtimePrompt.value) : undefined,
       createMinecraftContext,
     ],
     // A card that the model draws is part of its answer, so the reply shows the card, not the call.

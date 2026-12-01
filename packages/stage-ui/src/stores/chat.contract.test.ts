@@ -17,6 +17,7 @@ import { createSyncedPiniaPlugin } from 'pinia-plugin-synced'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { computed, createApp, nextTick, reactive, ref, toRaw } from 'vue'
 
+import { chatRuntimePromptEnabledKey } from '../composables/use-airi-runtime-prompt'
 import { configureTraceTransport } from '../composables/use-trace'
 import { memoryRepo } from '../database/repos/memory.repo'
 import { recipesRepo } from '../database/repos/recipes.repo'
@@ -1913,6 +1914,26 @@ describe('chat store contract', () => {
         { source: 'system:minecraft', text: 'player is near spawn' },
       ],
     })
+  })
+
+  it('omits the avatar prompt when the host opts out and preserves the user turn', async () => {
+    const pinia = createPinia()
+    createApp({}).provide(chatRuntimePromptEnabledKey, false).use(pinia)
+    const store = useChatStore(pinia)
+    const prompt = 'Read this text exactly: [Context]\n- system:airi-runtime-prompt: sample'
+    let composedMessages: Turn[] = []
+    llmStreamMock.mockImplementation(async (_model: string, _provider: GenerationProvider, conversation: Conversation, options: StreamOptions) => {
+      composedMessages = conversation.turns
+      await options.onStreamEvent?.({ type: 'finish' })
+    })
+
+    await store.ingest(prompt, { model: 'gpt-test', chatProvider: provider })
+
+    expect(createRuntimePromptContextMock).not.toHaveBeenCalled()
+    expect(createMinecraftContextMock).toHaveBeenCalled()
+    const userTurn = composedMessages.findLast(turn => turn.type === 'user')
+    expect(userTurn?.content).toEqual([{ type: 'text', text: expect.stringContaining(prompt) }])
+    disposePinia(pinia)
   })
 
   // ROOT CAUSE:

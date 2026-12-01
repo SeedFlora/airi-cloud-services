@@ -10,7 +10,7 @@ import { classroomLocalChat, classroomLocalModel, classroomLocalModels, classroo
 import { browserOrigin, isClassroomSpace, isHuggingFaceSpace } from './hosting'
 
 export const classroomMode = import.meta.env.VITE_CLASSROOM_MODE === '1'
-const classroomLocalAi = isClassroomSpace || import.meta.env.VITE_CLASSROOM_LOCAL_AI === '1'
+export const classroomLocalAi = isClassroomSpace || import.meta.env.VITE_CLASSROOM_LOCAL_AI === '1'
 export const classroomModel = classroomLocalAi ? classroomLocalModel : 'openai/gpt-oss-20b'
 
 const productionApiOrigin = 'https://airi-cloud-services.vercel.app'

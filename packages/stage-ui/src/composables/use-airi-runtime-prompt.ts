@@ -1,3 +1,5 @@
+import type { InjectionKey } from 'vue'
+
 import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 
@@ -8,6 +10,8 @@ const RUNTIME_PROMPT_KEYS = [
   'base.prompt.emoji',
   'base.prompt.suffix',
 ]
+
+export const chatRuntimePromptEnabledKey: InjectionKey<boolean> = Symbol('chatRuntimePromptEnabled')
 
 /** Returns the localized emotion and emoji prompt for each model request. */
 export function useAiriRuntimePrompt() {

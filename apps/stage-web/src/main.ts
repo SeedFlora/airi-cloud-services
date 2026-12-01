@@ -9,6 +9,7 @@ import { PiniaColada } from '@pinia/colada'
 import { settingsSearchModules } from '@proj-airi/stage-pages/settings-search'
 import { chatLocalOwnerKey } from '@proj-airi/stage-ui/composables/chat-local-owner'
 import { pushToTalkTriggerKey } from '@proj-airi/stage-ui/composables/push-to-talk-trigger'
+import { chatRuntimePromptEnabledKey } from '@proj-airi/stage-ui/composables/use-airi-runtime-prompt'
 import { trackButtonPlugin } from '@proj-airi/stage-ui/directives/track-button'
 import { browserAuthorizationHandler, registerAuthorizationHandler } from '@proj-airi/stage-ui/libs/auth'
 import { piniaPluginTracing, setupSynced } from '@proj-airi/stage-ui/libs/pinia'
@@ -26,7 +27,7 @@ import { routes } from 'vue-router/auto-routes'
 import App from './App.vue'
 import ClassroomRoot from './components/Classroom/ClassroomRoot.vue'
 
-import { classroomClient, classroomMode, classroomOwner, installClassroomTransport } from './modules/classroom'
+import { classroomClient, classroomLocalAi, classroomMode, classroomOwner, installClassroomTransport } from './modules/classroom'
 import { isHuggingFaceSpace } from './modules/hosting'
 import { i18n } from './modules/i18n'
 
@@ -79,8 +80,11 @@ if (classroomClient)
   installClassroomTransport()
 
 const app = createApp(classroomMode ? ClassroomRoot : App)
-if (classroomMode)
+if (classroomMode) {
   app.provide(chatLocalOwnerKey, classroomOwner)
+  if (classroomLocalAi)
+    app.provide(chatRuntimePromptEnabledKey, false)
+}
 startErrorReporting(app, () => useSettingsAnalytics(pinia).analyticsEnabled, async (options) => {
   const { createSentryAdapter } = await import('./modules/sentry')
   return createSentryAdapter(options)
