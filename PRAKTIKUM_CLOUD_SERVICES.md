@@ -11,7 +11,7 @@ Praktikum BINUS ini menjalankan Project AIRI sebagai aplikasi chat yang mencari 
 
 ## 2. Siapkan Supabase
 
-Buat project kosong. Di SQL Editor, jalankan migrasi `supabase/migrations/20261201090000_airi_cloud_services.sql`. Buka Authentication dan aktifkan provider Email. Buat dua pengguna uji melalui **Users → Add user → Create user**, dengan alamat uji berbeda dan **Auto Confirm User**. Jika aplikasi memakai token bersama untuk kelas, nonaktifkan pendaftaran publik di pengaturan Authentication dan buat pengguna melalui dashboard.
+Buat project kosong jika tersedia. Di SQL Editor, jalankan semua file dalam `supabase/migrations/` berdasarkan urutan nama file. Buka Authentication dan pastikan provider Email aktif. Buat dua pengguna uji melalui **Users → Add user → Create user**, dengan alamat uji berbeda dan **Auto Confirm User**. Masukkan dua UID uji ke daftar akses AIRI sesuai [panduan Supabase](supabase/README.md). Pada project bersama, pertahankan konfigurasi Auth yang dipakai aplikasi lain dan atur akses hanya melalui daftar khusus AIRI.
 
 Gunakan [panduan Supabase](supabase/README.md) untuk menjalankan pemeriksaan RLS. Ambil Project URL dan publishable key untuk frontend. Gunakan secret key Supabase untuk RPC kuota dan metrik server. Aplikasi mengirim JWT pemilik akun ke operasi catatan agar Postgres menerapkan RLS.
 

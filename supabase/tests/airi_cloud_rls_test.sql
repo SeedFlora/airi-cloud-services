@@ -4,12 +4,16 @@ create extension if not exists pgtap with schema extensions;
 grant usage on schema extensions to anon, authenticated, service_role;
 set local search_path = public, extensions;
 
-select plan(24);
+select plan(29);
 
 insert into auth.users (id, email)
 values
   ('10000000-0000-0000-0000-000000000001', 'alice@airi-test.example'),
-  ('10000000-0000-0000-0000-000000000002', 'bob@airi-test.example');
+  ('10000000-0000-0000-0000-000000000002', 'bob@airi-test.example'),
+  ('10000000-0000-0000-0000-000000000003', 'outside@airi-test.example');
+
+insert into airi_private.classroom_members (user_id)
+values ('10000000-0000-0000-0000-000000000001'), ('10000000-0000-0000-0000-000000000002');
 
 select ok(
   (select relrowsecurity and relforcerowsecurity from pg_class where oid = 'public.cloud_documents'::regclass),
@@ -18,6 +22,7 @@ select ok(
 
 set local role anon;
 select throws_ok('select id from public.cloud_documents', '42501', null, 'Anon cannot read documents');
+select throws_ok('select public.is_airi_classroom_member()', '42501', null, 'Anon cannot call membership checks');
 select throws_ok(
   'select * from public.match_cloud_documents((array[1] || array_fill(0, array[383]))::extensions.vector)',
   '42501', null, 'Anon cannot call vector matching'
@@ -25,6 +30,14 @@ select throws_ok(
 
 set local role authenticated;
 select is((select count(*) from public.cloud_documents), 0::bigint, 'No user ID returns no rows');
+
+set local request.jwt.claim.sub = '10000000-0000-0000-0000-000000000003';
+select is(public.is_airi_classroom_member(), false, 'A valid account outside the allowlist is not a classroom member');
+select throws_ok(
+  $$insert into public.cloud_documents (title, content, embedding)
+  values ('Outside', 'Outside', (array[1] || array_fill(0, array[383]))::extensions.vector)$$,
+  '42501', null, 'An authenticated nonmember cannot create a note'
+);
 
 set local request.jwt.claim.sub = '10000000-0000-0000-0000-000000000002';
 select results_eq(
@@ -35,6 +48,7 @@ select results_eq(
 );
 
 set local request.jwt.claim.sub = '10000000-0000-0000-0000-000000000001';
+select is(public.is_airi_classroom_member(), true, 'Alice is a classroom member');
 select results_eq(
   $$insert into public.cloud_documents (title, content, embedding)
   values ('Alice note', 'Only Alice may read this', (array[1] || array_fill(0, array[383]))::extensions.vector)
@@ -92,6 +106,7 @@ select results_eq('delete from public.cloud_documents returning title', array['B
 
 set local role service_role;
 select throws_ok('select id from public.cloud_documents', '42501', null, 'The metrics service role has no document grant');
+select is(public.reserve_airi_request('10000000-0000-0000-0000-000000000003'), false, 'Quota rejects a nonmember');
 select is(
   (select count(*) from generate_series(1, 9) where public.reserve_airi_request('10000000-0000-0000-0000-000000000001')),
   8::bigint, 'The server admits eight requests for one user per minute'

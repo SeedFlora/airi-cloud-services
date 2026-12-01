@@ -1,5 +1,7 @@
 <script setup lang="ts">
-import { onUnmounted, ref } from 'vue'
+import type { Session } from '@supabase/supabase-js'
+
+import { onUnmounted, ref, shallowRef, watch } from 'vue'
 
 import App from '../../App.vue'
 import { classroomClient, classroomSession } from '../../modules/classroom'
@@ -10,15 +12,49 @@ import '@fontsource-variable/nunito'
 const email = ref('')
 const password = ref('')
 const loadingSession = ref(!!classroomClient)
+const candidate = shallowRef<Session | null>(null)
+const checkingMembership = ref(false)
+const membershipError = ref('')
 const busy = ref(false)
 const error = ref('')
 
 const subscription = classroomClient?.auth.onAuthStateChange((_event, session) => {
-  classroomSession.value = session
+  candidate.value = session
   loadingSession.value = false
 })
 
 onUnmounted(() => subscription?.data.subscription.unsubscribe())
+
+watch(() => candidate.value?.user.id, async (owner, _, onCleanup) => {
+  classroomSession.value = null
+  membershipError.value = ''
+  checkingMembership.value = false
+  if (!owner || !classroomClient)
+    return
+
+  let stale = false
+  onCleanup(() => { stale = true })
+  checkingMembership.value = true
+  try {
+    const { data, error } = await classroomClient.rpc('is_airi_classroom_member')
+    if (stale)
+      return
+    if (error)
+      throw error
+    if (data === true)
+      classroomSession.value = candidate.value
+    else
+      membershipError.value = 'Akun ini belum memiliki akses ke kelas AIRI.'
+  }
+  catch {
+    if (!stale)
+      membershipError.value = 'Akses kelas belum bisa diperiksa. Coba masuk kembali.'
+  }
+  finally {
+    if (!stale)
+      checkingMembership.value = false
+  }
+})
 
 async function signIn() {
   if (!classroomClient || busy.value)
@@ -83,7 +119,12 @@ async function signOut() {
       <h1 id="classroom-title">Masuk ke kelas</h1>
       <p>Gunakan akun kelas untuk membuka chat AIRI dan catatan pribadi.</p>
       <p v-if="!classroomClient" role="alert">Konfigurasi Supabase kelas belum tersedia.</p>
-      <p v-else-if="loadingSession" role="status">Memeriksa sesi…</p>
+      <p v-else-if="loadingSession || checkingMembership" role="status">Memeriksa akses kelas…</p>
+      <div v-else-if="candidate" class="classroom-entry__form">
+        <p v-if="membershipError" class="classroom-entry__error" role="alert">{{ membershipError }}</p>
+        <p v-if="error" class="classroom-entry__error" role="alert">{{ error }}</p>
+        <button type="button" :disabled="busy" @click="signOut">Keluar</button>
+      </div>
       <form v-else class="classroom-entry__form" @submit.prevent="signIn">
         <label for="classroom-email">Email</label>
         <input id="classroom-email" v-model="email" type="email" autocomplete="username" required>

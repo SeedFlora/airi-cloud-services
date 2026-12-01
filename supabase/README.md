@@ -1,13 +1,21 @@
 # Supabase untuk AIRI Cloud Lab
 
-Supabase menjalankan login email dan kata sandi serta PostgreSQL dengan pgvector. Setiap catatan punya satu pemilik. Postgres mengambil `owner_id` dari identitas sesi dan memeriksa akses pada setiap operasi.
+Supabase menjalankan login email dan kata sandi serta PostgreSQL dengan pgvector. Setiap catatan punya satu pemilik. Postgres mengambil `owner_id` dari identitas sesi dan memeriksa keanggotaan kelas serta kepemilikan pada setiap operasi.
 
 ## Siapkan proyek
 
-1. Buat proyek Supabase khusus untuk lab. Jalankan `migrations/20261201090000_airi_cloud_services.sql` di SQL Editor proyek.
-2. Aktifkan login dengan email dan kata sandi. Untuk kelas tertutup, nonaktifkan pendaftaran pengguna baru lalu buat akun uji A dan B pada menu **Authentication → Users**. Saat menyiapkan akun uji, admin bisa menandai email sebagai sudah dikonfirmasi. Pengiriman undangan atau email konfirmasi ke peserta memerlukan SMTP yang bisa menjangkau alamat mereka. [Panduan SMTP Supabase](https://supabase.com/docs/guides/auth/auth-smtp)
+1. Pilih proyek Supabase yang akan menampung lab. Jalankan `migrations/20261201090000_airi_cloud_services.sql` sekali. Jika proyek dipakai bersama aplikasi lain, periksa bahwa nama tabel dan fungsi AIRI belum digunakan dan pertahankan pengaturan Auth yang sudah ada.
+2. Buat akun uji A dan B pada menu **Authentication → Users**. Saat menyiapkan akun uji, admin bisa menandai email sebagai sudah dikonfirmasi. Pengiriman undangan atau email konfirmasi ke peserta memerlukan SMTP yang bisa menjangkau alamat mereka. Tambahkan masing-masing UUID akun peserta ke daftar akses AIRI. [Panduan SMTP Supabase](https://supabase.com/docs/guides/auth/auth-smtp)
 3. Ambil URL proyek dan publishable key dari dashboard Supabase. Set `VITE_CLASSROOM_MODE=1`, `VITE_SUPABASE_URL`, dan `VITE_SUPABASE_PUBLISHABLE_KEY` untuk frontend Vercel. Gunakan URL dan publishable key yang sama pada `SUPABASE_URL` dan `SUPABASE_PUBLISHABLE_KEY` untuk server.
 4. Simpan `SUPABASE_SECRET_KEY` sebagai Secret server di Vercel. Endpoint catatan dan pencarian vektor memakai JWT peserta, agar RLS tetap berlaku. Secret hanya diperlukan untuk RPC kuota dan agregat metrik. [Panduan API key Supabase](https://supabase.com/docs/guides/getting-started/api-keys)
+
+Untuk menambahkan peserta, jalankan perintah berikut di SQL Editor dengan UUID yang sesuai dari daftar akun Auth. Akun yang belum terdaftar dapat masuk ke Supabase sesuai konfigurasi proyek, lalu akses ruang kelas AIRI ditolak.
+
+```sql
+insert into airi_private.classroom_members (user_id)
+values ('<uuid-peserta>'::uuid)
+on conflict do nothing;
+```
 
 ## Uji isolasi dua peserta
 
