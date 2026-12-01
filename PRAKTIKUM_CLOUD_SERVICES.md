@@ -44,13 +44,22 @@ Simpan variabel untuk Production. Deploy dan cek status Ready, URL Production, s
 
 1. Buka URL Vercel dan Hugging Face pada browser tanpa sesi. Pastikan halaman meminta login. GET `/api/hf/v1/models` langsung ke Vercel tanpa bearer mengembalikan 401.
 2. Masuk sebagai akun A. Simpan catatan berjudul **Prosedur perpustakaan** dengan isi latihan **Kode uji rak buku adalah ANGGREK-247**.
-3. Tanya **Apa kode uji rak buku menurut catatan saya?** Tunggu model siap di browser. Periksa jawaban dan bandingkan dengan isi catatan. Browser melakukan inferensi, sedangkan Supabase menerima vektor untuk pencarian catatan berdasarkan kebijakan RLS.
+3. Tanya **Apa kode uji rak buku menurut catatan saya?** Tunggu model siap di browser. Buka **Cuplikan catatan rujukan** dan bandingkan isinya dengan jawaban. Browser melakukan inferensi. Supabase menerima vektor untuk mencari catatan berdasarkan kebijakan RLS.
 4. Keluar dari A. Masuk sebagai B menggunakan profil terpisah atau jendela privat. Catatan A tidak terlihat. Pertanyaan yang sama tidak boleh mengambil konteks catatan A.
 5. Verifikasi kebijakan melalui tes SQL. Kemampuan menggunakan aplikasi dan izin membaca baris adalah pemeriksaan terpisah.
+6. Untuk fakta kampus, coba `/binus Jam BINUS Support Bandung saat hari libur?` dan buka tautan sumber resmi. Perintah ini memakai ringkasan terverifikasi untuk enam topik. Untuk pertanyaan di luar cakupan, AIRI memberikan kanal rujukan.
 
 ## 5. Amati deployment
 
 Vercel menjalankan endpoint `/api/metrics`. Jalankan Prometheus dan Grafana pada mesin yang bisa menjangkau deployment, atau gunakan fitur Metrics Endpoint Grafana Cloud untuk scrape langsung. Buka [panduan monitoring](monitoring/README.md). Target Prometheus harus **UP**, dan `up{job="airi"}` harus bernilai 1. Counter chat server mengukur mode inferensi terkelola. Untuk mode lokal, gunakan DevTools browser untuk mengamati unduhan dan waktu respons.
+
+## 6. Latih adapter dengan data BINUS
+
+Ambil PDF pengetahuan dan ZIP dataset dari paket pengajar. PDF berisi fakta serta rujukan. ZIP berisi 36 contoh latih, 6 validasi, dan 6 uji. Jalankan [notebook praktikum](notebooks/airi-fine-tuning-colab-kaggle.ipynb) di Colab T4 atau Kaggle GPU. Di Colab, jika pemilih file dalam sel tidak muncul, gunakan **Files → Upload to session storage** dan isi `DATA_LOCATION` dengan `/content/binus-finetune-data.zip`.
+
+Bandingkan model dasar dan LoRA dengan pertanyaan serta pengaturan yang sama. Pada demo, Qwen2.5 0,5B dan 1,5B mencapai validation loss lebih rendah setelah empat epoch dan masih menghasilkan klaim keliru. Qwen3 0,6B memakai delapan epoch awal dan empat epoch lanjutan dengan 30 contoh latih serta enam contoh validasi tambahan. Pada dua belas pertanyaan baru dengan sumber dari enam topik yang sama, model menyalin kutipan secara tepat setelah sumber yang relevan dimasukkan ke prompt. Uji tersebut mengukur ketepatan penyalinan rujukan yang tersedia.
+
+Untuk browser, gabungkan adapter dengan bobot dasar, ekspor ke ONNX, kuantisasi, lalu uji kembali kualitasnya. [Helper konversi](notebooks/export_airi_binus_onnx.py) memperbaiki format konfigurasi RoPE default saat Transformers v5 menyimpan `rope_parameters` dan exporter v4 perlu membaca `rope_theta` di level atas. Cocokkan konfigurasi dengan revisi model dasar sebelum ekspor. Dalam demo, ONNX FP32 mempertahankan tiga jawaban, sementara q8 standar dan selektif meleset. Chat AIRI kelas tetap memakai Qwen2.5 0,5B dengan cuplikan untuk catatan privat. Simpan token Hub di pengelola kredensial yang sesuai. Bobot publik dapat dimuat oleh browser tanpa token inferensi.
 
 ## Bukti proyek akhir
 
