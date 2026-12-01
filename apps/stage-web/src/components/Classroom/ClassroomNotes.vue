@@ -2,7 +2,7 @@
 import { ref } from 'vue'
 
 import { classroomClient, saveClassroomNote } from '../../modules/classroom'
-import { classroomLocalError, classroomLocalProgress } from '../../modules/classroom-local-fetch'
+import { classroomLocalError, classroomLocalProgress, classroomLocalSources } from '../../modules/classroom-local-fetch'
 
 defineProps<{ signingOut: boolean, accountError: string }>()
 defineEmits<{ signOut: [] }>()
@@ -110,6 +110,9 @@ async function deleteNote(note: Note) {
     <p v-if="classroomLocalProgress && !saving" class="classroom-actions__status" role="status">
       {{ classroomLocalProgress.status }}
       <span v-if="Number.isFinite(classroomLocalProgress.progress)">{{ Math.round(classroomLocalProgress.progress ?? 0) }}%</span>
+    </p>
+    <p v-if="classroomLocalSources.length" class="classroom-actions__status">
+      Catatan yang diberikan ke model: {{ classroomLocalSources.join(', ') }}
     </p>
   </aside>
 

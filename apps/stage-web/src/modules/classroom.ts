@@ -1,6 +1,5 @@
 import type { Session } from '@supabase/supabase-js'
 
-import { isEnvTruthy } from '@proj-airi/stage-shared'
 import { useConsciousnessStore } from '@proj-airi/stage-ui/stores/modules/consciousness'
 import { useProviderConfigStore } from '@proj-airi/stage-ui/stores/providers/config'
 import { useProviderStore } from '@proj-airi/stage-ui/stores/providers/provider'
@@ -8,18 +7,16 @@ import { createClient } from '@supabase/supabase-js'
 import { computed, shallowRef } from 'vue'
 
 import { classroomLocalChat, classroomLocalModel, classroomLocalModels, classroomLocalNote } from './classroom-local-fetch'
+import { browserOrigin, isClassroomSpace, isHuggingFaceSpace } from './hosting'
 
 export const classroomMode = import.meta.env.VITE_CLASSROOM_MODE === '1'
-const classroomLocalAi = import.meta.env.VITE_CLASSROOM_LOCAL_AI === '1'
+const classroomLocalAi = isClassroomSpace || import.meta.env.VITE_CLASSROOM_LOCAL_AI === '1'
 export const classroomModel = classroomLocalAi ? classroomLocalModel : 'openai/gpt-oss-20b'
 
-const spaceOrigin = 'https://budijuarto-airi-cloud-services.static.hf.space'
 const productionApiOrigin = 'https://airi-cloud-services.vercel.app'
-const spaceBuild = isEnvTruthy(import.meta.env.VITE_APP_TARGET_HUGGINGFACE_SPACE)
 const configuredApiOrigin = import.meta.env.VITE_CLASSROOM_API_ORIGIN
-const classroomApiOrigin = spaceBuild
-  ? (window.location.origin === spaceOrigin && configuredApiOrigin === productionApiOrigin ? productionApiOrigin : undefined)
-  : window.location.origin
+const mirrorApiAllowed = isClassroomSpace && (!configuredApiOrigin || configuredApiOrigin === productionApiOrigin)
+const classroomApiOrigin = isHuggingFaceSpace ? (mirrorApiAllowed ? productionApiOrigin : undefined) : browserOrigin
 
 const supabaseUrl = import.meta.env.VITE_SUPABASE_URL
 const publishableKey = import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY

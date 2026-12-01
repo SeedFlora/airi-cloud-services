@@ -1,9 +1,10 @@
-import { isEnvTruthy } from '@proj-airi/stage-shared'
 import { ToasterPWAUpdateReady } from '@proj-airi/stage-ui/components'
 import { breakpointsTailwind, useBreakpoints, useEventListener } from '@vueuse/core'
 import { defineStore } from 'pinia'
 import { h, markRaw, onMounted, ref } from 'vue'
 import { toast } from 'vue-sonner'
+
+import { isHuggingFaceSpace } from '../modules/hosting'
 
 // AIRI is often left open for days. Without a periodic check the browser only looks for a
 // new service worker on navigation, so a long-lived tab never learns about a deploy.
@@ -24,7 +25,7 @@ export const usePWAStore = defineStore('pwa', () => {
     if (import.meta.env.SSR) {
       return
     }
-    if (isEnvTruthy(import.meta.env.VITE_APP_TARGET_HUGGINGFACE_SPACE)) {
+    if (isHuggingFaceSpace) {
       return
     }
 

@@ -7,7 +7,6 @@ import NProgress from 'nprogress'
 import { autoAnimatePlugin } from '@formkit/auto-animate/vue'
 import { PiniaColada } from '@pinia/colada'
 import { settingsSearchModules } from '@proj-airi/stage-pages/settings-search'
-import { isEnvTruthy } from '@proj-airi/stage-shared'
 import { chatLocalOwnerKey } from '@proj-airi/stage-ui/composables/chat-local-owner'
 import { pushToTalkTriggerKey } from '@proj-airi/stage-ui/composables/push-to-talk-trigger'
 import { trackButtonPlugin } from '@proj-airi/stage-ui/directives/track-button'
@@ -28,6 +27,7 @@ import App from './App.vue'
 import ClassroomRoot from './components/Classroom/ClassroomRoot.vue'
 
 import { classroomClient, classroomMode, classroomOwner, installClassroomTransport } from './modules/classroom'
+import { isHuggingFaceSpace } from './modules/hosting'
 import { i18n } from './modules/i18n'
 
 import '@proj-airi/font-cjkfonts-allseto/index.css'
@@ -61,7 +61,7 @@ if (import.meta.env.DEV)
 const routeRecords = setupLayouts(routes as RouteRecordRaw[])
 
 let router: Router
-if (isEnvTruthy(import.meta.env.VITE_APP_TARGET_HUGGINGFACE_SPACE))
+if (isHuggingFaceSpace)
   router = createRouter({ routes: routeRecords, history: createWebHashHistory() })
 else
   router = createRouter({ routes: routeRecords, history: createWebHistory() })

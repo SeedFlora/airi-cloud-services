@@ -5,6 +5,7 @@ import { onUnmounted, ref, shallowRef, watch } from 'vue'
 
 import App from '../../App.vue'
 import { classroomClient, classroomSession } from '../../modules/classroom'
+import { clearClassroomLocalSources } from '../../modules/classroom-local-fetch'
 import ClassroomNotes from './ClassroomNotes.vue'
 
 import '@fontsource-variable/nunito'
@@ -27,6 +28,7 @@ onUnmounted(() => subscription?.data.subscription.unsubscribe())
 
 watch(() => candidate.value?.user.id, async (owner, _, onCleanup) => {
   classroomSession.value = null
+  clearClassroomLocalSources()
   membershipError.value = ''
   checkingMembership.value = false
   if (!owner || !classroomClient)

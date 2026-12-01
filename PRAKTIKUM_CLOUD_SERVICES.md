@@ -36,8 +36,8 @@ Simpan variabel untuk Production. Deploy dan cek status Ready, URL Production, s
 
 1. Di Hugging Face pilih **New Space**, SDK **Static**, lalu buat Space. Alamat demo memakai domain `budijuarto-airi-cloud-services.static.hf.space`. Untuk Space lain, sesuaikan origin yang diizinkan di server dan transport Vue.
 2. Di GitHub pilih **Settings → Secrets and variables → Actions → Variables**. Masukkan `VITE_SUPABASE_URL` dan `VITE_SUPABASE_PUBLISHABLE_KEY`. Keduanya adalah konfigurasi publik. Pertahankan kunci layanan Supabase dan token scraper sebagai Secret Vercel.
-3. Buka **Actions → Build AIRI for Hugging Face Spaces → Run workflow**. Unduh artefak `airi-hf-static` dan ekstrak pada drive dengan ruang cukup.
-4. Unggah isi artefak ke root Space. Gunakan `hf upload <namespace>/<space> <folder-dist> --repo-type space`. Metadata artefak memakai `sdk: static` dan `app_file: index.html`. Simpan kredensial akun unggah di CLI lokal.
+3. Ambil hasil build Vue dari GitHub Actions atau Vercel. Untuk GitHub, buka **Actions → Build AIRI for Hugging Face Spaces → Run workflow** dan unduh artefak `airi-hf-static`. Untuk Vercel, buka `/airi-static-manifest.json` pada deployment dan ambil aset publik sesuai daftar serta verifikasi ukuran dan SHA-256 setiap file. Salinan Vercel yang sama akan memilih rute hash saat dibuka pada domain Static Space yang terdaftar.
+4. Unggah build ke root Space memakai `hf upload <namespace>/<space> <folder-dist> --repo-type space`. Sertakan `README.md` dengan `sdk: static` dan `app_file: index.html`, serta lisensi sumber. Simpan kredensial unggah di CLI lokal.
 5. Buka **App** pada Space. Login ulang jika sudah login pada Vercel, karena kedua alamat menyimpan sesi secara terpisah.
 
 ## 4. Uji login, RAG, dan isolasi data
