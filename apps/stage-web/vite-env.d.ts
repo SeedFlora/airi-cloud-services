@@ -6,6 +6,7 @@ interface ImportMetaEnv {
   readonly VITE_CLASSROOM_MODE?: string
   readonly VITE_CLASSROOM_LOCAL_AI?: string
   readonly VITE_CLASSROOM_API_ORIGIN?: string
+  readonly VITE_CLASSROOM_SPACE_ORIGIN?: string
   readonly VITE_SUPABASE_URL?: string
   readonly VITE_SUPABASE_PUBLISHABLE_KEY?: string
   // more env variables...
