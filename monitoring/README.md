@@ -18,9 +18,13 @@ Compose menyimpan database Prometheus dan Grafana dalam volume Docker. Jika peny
 2. Buat scrape job `airi` untuk `https://<deployment>/api/metrics` dengan interval 60 detik.
 3. Pilih autentikasi **Bearer**. Isi kolom kredensial dengan nilai `METRICS_TOKEN`.
 4. Klik **Test Connection**. Jika berhasil, klik **Save Scrape Job**.
-5. Buka **Explore** dan pilih Hosted Prometheus. Jalankan `count_over_time(airi_requests_total{job="airi",outcome="success"}[3m])`. Nilai minimal 2 menunjukkan pengambilan berulang.
+5. Buka **Explore** dan pilih Hosted Prometheus. Jalankan `count_over_time(airi_requests_total{scrape_job="airi",outcome="success"}[3m])`. Nilai minimal 2 menunjukkan pengambilan berulang.
 6. Buka **Dashboards → New → Import**. Unggah [dashboard AIRI · Operasi Server](grafana/import/airi-operasi-server-dashboard.json).
 7. Pilih Hosted Prometheus pada kolom **DS_PROMETHEUS**. Klik **Import**.
+
+Grafana Cloud memberi label `scrape_job="airi"` dan namespace pada `job`. Prometheus lokal memakai `job="airi"`. Dashboard mendukung kedua sumber.
+
+Jika perlu cek respons scraper Cloud, jalankan `metrics_endpoint_export_response_success{scrape_job="airi"}`. Lihat label `status_code` dan waktu sampel.
 
 ## Membaca metrik
 

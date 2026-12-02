@@ -50,7 +50,7 @@
     {
       "id": 2,
       "title": "Status data",
-      "description": "Scrape aktif jika up=1 dan sampel baru; Data terkini jika sampel AIRI tersedia di collector tanpa seri up.",
+      "description": "Scrape aktif jika kolektor berhasil dan sampel AIRI tersedia dalam tiga menit. Data terkini jika sampel tersedia tanpa status kolektor terbaru.",
       "type": "stat",
       "gridPos": {
         "x": 0,
@@ -85,7 +85,7 @@
                 },
                 "2": {
                   "text": "Data terkini",
-                  "color": "#75D6C6"
+                  "color": "#F2BD82"
                 }
               }
             }
@@ -107,7 +107,7 @@
       },
       "targets": [
         {
-          "expr": "((min(last_over_time(up{job=\"airi\"}[3m])) == bool 1) * (max(present_over_time(airi_requests_total{job=\"airi\",outcome=\"success\"}[3m])) or vector(0))) or (2 * max(present_over_time(airi_requests_total{job=\"airi\",outcome=\"success\"}[3m]))) or vector(0)",
+          "expr": "(((min(metrics_endpoint_export_response_success{scrape_job=\"airi\"} and topk(1, timestamp(metrics_endpoint_export_response_success{scrape_job=\"airi\"}) > (time() - 180))) or min(last_over_time(up{job=\"airi\"}[3m]))) == bool 1) * (max(present_over_time(airi_requests_total{job=~\"airi|integrations/metrics_endpoint/[0-9]+-metrics-endpoint-airi\",outcome=\"success\"}[3m])) or vector(0))) or (2 * max(present_over_time(airi_requests_total{job=~\"airi|integrations/metrics_endpoint/[0-9]+-metrics-endpoint-airi\",outcome=\"success\"}[3m]))) or vector(0)",
           "refId": "A",
           "instant": true,
           "range": false,
@@ -162,7 +162,7 @@
       },
       "targets": [
         {
-          "expr": "60 * sum(rate(airi_requests_total{job=\"airi\"}[5m]))",
+          "expr": "60 * sum(rate(airi_requests_total{job=~\"airi|integrations/metrics_endpoint/[0-9]+-metrics-endpoint-airi\"}[5m]))",
           "refId": "A",
           "instant": true,
           "range": false,
@@ -217,7 +217,7 @@
       },
       "targets": [
         {
-          "expr": "100 * sum(rate(airi_requests_total{job=\"airi\",outcome=\"upstream_error\"}[5m])) / (sum(rate(airi_requests_total{job=\"airi\"}[5m])) > 0)",
+          "expr": "100 * sum(rate(airi_requests_total{job=~\"airi|integrations/metrics_endpoint/[0-9]+-metrics-endpoint-airi\",outcome=\"upstream_error\"}[5m])) / (sum(rate(airi_requests_total{job=~\"airi|integrations/metrics_endpoint/[0-9]+-metrics-endpoint-airi\"}[5m])) > 0)",
           "refId": "A",
           "instant": true,
           "range": false,
@@ -272,7 +272,7 @@
       },
       "targets": [
         {
-          "expr": "100 * airi_metrics_process_cpu_cores{job=\"airi\"}",
+          "expr": "100 * airi_metrics_process_cpu_cores{job=~\"airi|integrations/metrics_endpoint/[0-9]+-metrics-endpoint-airi\"}",
           "refId": "A",
           "instant": true,
           "range": false,
@@ -327,7 +327,7 @@
       },
       "targets": [
         {
-          "expr": "airi_metrics_process_resident_memory_bytes{job=\"airi\"}",
+          "expr": "airi_metrics_process_resident_memory_bytes{job=~\"airi|integrations/metrics_endpoint/[0-9]+-metrics-endpoint-airi\"}",
           "refId": "A",
           "instant": true,
           "range": false,
@@ -442,7 +442,7 @@
       },
       "targets": [
         {
-          "expr": "60 * sum by(outcome) (rate(airi_requests_total{job=\"airi\"}[5m]))",
+          "expr": "60 * sum by(outcome) (rate(airi_requests_total{job=~\"airi|integrations/metrics_endpoint/[0-9]+-metrics-endpoint-airi\"}[5m]))",
           "refId": "A",
           "instant": false,
           "range": true,
@@ -510,7 +510,7 @@
       },
       "targets": [
         {
-          "expr": "sum(rate(airi_request_duration_seconds_sum{job=\"airi\",outcome=\"success\"}[5m])) / (sum(rate(airi_request_duration_seconds_count{job=\"airi\",outcome=\"success\"}[5m])) > 0)",
+          "expr": "sum(rate(airi_request_duration_seconds_sum{job=~\"airi|integrations/metrics_endpoint/[0-9]+-metrics-endpoint-airi\",outcome=\"success\"}[5m])) / (sum(rate(airi_request_duration_seconds_count{job=~\"airi|integrations/metrics_endpoint/[0-9]+-metrics-endpoint-airi\",outcome=\"success\"}[5m])) > 0)",
           "refId": "A",
           "instant": false,
           "range": true,
@@ -578,7 +578,7 @@
       },
       "targets": [
         {
-          "expr": "100 * airi_metrics_process_cpu_cores{job=\"airi\"}",
+          "expr": "100 * airi_metrics_process_cpu_cores{job=~\"airi|integrations/metrics_endpoint/[0-9]+-metrics-endpoint-airi\"}",
           "refId": "A",
           "instant": false,
           "range": true,
@@ -646,7 +646,7 @@
       },
       "targets": [
         {
-          "expr": "airi_metrics_process_resident_memory_bytes{job=\"airi\"}",
+          "expr": "airi_metrics_process_resident_memory_bytes{job=~\"airi|integrations/metrics_endpoint/[0-9]+-metrics-endpoint-airi\"}",
           "refId": "A",
           "instant": false,
           "range": true,
@@ -714,7 +714,7 @@
       },
       "targets": [
         {
-          "expr": "airi_metrics_collection_duration_seconds{job=\"airi\"}",
+          "expr": "airi_metrics_collection_duration_seconds{job=~\"airi|integrations/metrics_endpoint/[0-9]+-metrics-endpoint-airi\"}",
           "refId": "A",
           "instant": false,
           "range": true,
