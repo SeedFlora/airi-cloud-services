@@ -7,9 +7,22 @@ import { shallowRef } from 'vue'
 import { answerBinusQuestion } from './classroom-binus-facts'
 import { answerClassroomNoteCode } from './classroom-local-note-code'
 
-type Message = { role: 'system' | 'user' | 'assistant', content: string }
-type Progress = { status: string, progress?: number }
-type CompletionInfo = { id: string, model: string, created: number }
+interface Message {
+  role: 'system' | 'user' | 'assistant'
+  content: string
+}
+
+interface Progress {
+  status: string
+  progress?: number
+}
+
+interface CompletionInfo {
+  id: string
+  model: string
+  created: number
+}
+
 type Complete = (signal: AbortSignal, onText: (content: string) => void) => Promise<string>
 
 const sourceLimit = 3
@@ -88,13 +101,13 @@ async function contextFor(client: SupabaseClient, query: string, signal: AbortSi
       throw matches.error
     return Array.isArray(matches.data)
       ? matches.data.filter(note => typeof note?.id === 'string' && typeof note?.title === 'string' && typeof note?.content === 'string')
-        .slice(0, sourceLimit)
-        .map(note => ({
-          id: note.id,
-          title: note.title.slice(0, 120),
-          content: note.content.slice(0, sourceExcerptLimit),
-          truncated: note.content.length > sourceExcerptLimit,
-        }))
+          .slice(0, sourceLimit)
+          .map(note => ({
+            id: note.id,
+            title: note.title.slice(0, 120),
+            content: note.content.slice(0, sourceExcerptLimit),
+            truncated: note.content.length > sourceExcerptLimit,
+          }))
       : []
   }
   finally {
@@ -247,7 +260,9 @@ export async function classroomLocalNote(request: Request, client: SupabaseClien
     request.signal.throwIfAborted()
     const result = await client.from('cloud_documents')
       .insert({ title, content, embedding: JSON.stringify(vector) })
-      .select('id,title,created_at').abortSignal(request.signal).single()
+      .select('id,title,created_at')
+      .abortSignal(request.signal)
+      .single()
     if (result.error)
       throw result.error
     return Response.json(result.data, { status: 201 })
