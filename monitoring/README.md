@@ -20,7 +20,7 @@ Compose menyimpan database Prometheus dan Grafana dalam volume Docker. Jika peny
 4. Klik **Test Connection**. Jika berhasil, klik **Save Scrape Job**.
 5. Buka **Explore** dan pilih Hosted Prometheus. Jalankan `count_over_time(airi_requests_total{job="airi",outcome="success"}[3m])`. Nilai minimal 2 menunjukkan pengambilan berulang.
 6. Buka **Dashboards → New → Import**. Unggah [dashboard AIRI · Operasi Server](grafana/import/airi-operasi-server-dashboard.json).
-7. Pilih Hosted Prometheus pada kolom **Prometheus AIRI**. Klik **Import**.
+7. Pilih Hosted Prometheus pada kolom **DS_PROMETHEUS**. Klik **Import**.
 
 ## Membaca metrik
 
