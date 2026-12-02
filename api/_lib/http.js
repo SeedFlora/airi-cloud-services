@@ -1,3 +1,5 @@
+import { env } from 'node:process'
+
 export class ApiError extends Error {
   /** @param {number} status @param {string} message */
   constructor(status, message) {
@@ -24,7 +26,7 @@ export function methodNotAllowed(method) {
 const allowedClassroomHeaders = ['authorization', 'content-type']
 
 function readClassroomSpaceOrigin() {
-  const value = process.env.CLASSROOM_SPACE_ORIGIN
+  const value = env.CLASSROOM_SPACE_ORIGIN
   const url = URL.parse(value ?? '')
   if (url?.protocol === 'https:' && (value === url.origin || value === `${url.origin}/`))
     return url.origin
@@ -43,7 +45,8 @@ export function withClassroomCors(method, handle) {
       if (request.method === 'OPTIONS') {
         const requestedMethod = request.headers.get('Access-Control-Request-Method')
         const requestedHeaders = request.headers.get('Access-Control-Request-Headers')
-          ?.split(',').map(name => name.trim().toLowerCase()) ?? []
+          ?.split(',')
+          .map(name => name.trim().toLowerCase()) ?? []
         headers.append('Vary', 'Access-Control-Request-Method, Access-Control-Request-Headers')
         if (requestedMethod !== method || !requestedHeaders.every(name => allowedClassroomHeaders.includes(name))) {
           response = errorResponse(new ApiError(403, 'Permintaan dari Space tidak diizinkan.'))

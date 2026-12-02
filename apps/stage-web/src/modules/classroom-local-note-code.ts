@@ -1,11 +1,20 @@
-export type ClassroomNoteSource = { id: string, title: string, content: string, truncated: boolean }
-type CodeReply = { text: string, sourceIds: string[] }
+export interface ClassroomNoteSource {
+  id: string
+  title: string
+  content: string
+  truncated: boolean
+}
+
+interface CodeReply {
+  text: string
+  sourceIds: string[]
+}
 
 const codeLabel = String.raw`(?<label>kode\s+(?:akses|praktikum)|(?:access|lab|practice)\s+code)`
 const indonesianQuestion = new RegExp(String.raw`\b(?:apa(?:kah)?|berapa(?:kah)?|sebutkan|tuliskan)\s+${codeLabel}\b`, 'i')
 const englishQuestion = new RegExp(String.raw`\b(?:what\s+is|what['’]s|tell\s+me)\s+(?:the\s+)?${codeLabel}\b`, 'i')
 const noteReference = /\b(?:(?:menurut|berdasarkan|dari|di|dalam)\s+catatan|catatan\s+(?:saya|pribadi)|(?:according to|in|from)\s+(?:my|the)\s+notes?)\b/i
-const assignment = new RegExp(String.raw`^\s*(?:[-*]\s+)?${codeLabel}\b(?<subject>[^:=]{0,72}?)(?:[:=]|\s+(?:adalah|ialah|is)\s+)(?<value>.*)$`, 'i')
+const assignment = new RegExp(String.raw`^\s*(?:[-*]\s+)?${codeLabel}\b(?<subject>[^:=]{0,72}?)(?:[:=]\s*|\s+(?:adalah|ialah|is)\s+)(?<value>\S.*)$`, 'i')
 const firstCode = /^[\s"'“`*]*([a-z0-9]+(?:[-_][a-z0-9]+)*)(?=$|[\s"',;!?)}\]”`*]|\.(?:$|\s))/i
 const codeTokens = /[a-z0-9]+(?:[-_][a-z0-9]+)*/gi
 const topicStopWords = new Set(`
@@ -23,7 +32,7 @@ function codeKind(label: string) {
 }
 
 function looksLikeCode(value: string) {
-  return value.length >= 3 && value.length <= 32 && /[a-z]/i.test(value) && /[0-9]/.test(value)
+  return value.length >= 3 && value.length <= 32 && /[a-z]/i.test(value) && /\d/.test(value)
 }
 
 export function answerClassroomNoteCode(message: string, sources: readonly ClassroomNoteSource[]): CodeReply | undefined {
