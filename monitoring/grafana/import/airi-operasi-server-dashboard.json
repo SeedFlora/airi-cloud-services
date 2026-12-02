@@ -9,8 +9,8 @@
       "pluginName": "Prometheus"
     }
   ],
-  "uid": "airi-moe-server",
-  "title": "AIRI · Moe Moe Kyun",
+  "uid": "airi-operasi-server",
+  "title": "AIRI · Operasi Server",
   "description": "Throughput API AIRI, kesehatan koleksi, CPU dan RAM proses sampler Vercel.",
   "tags": [
     "airi",
@@ -41,7 +41,7 @@
       "transparent": true,
       "options": {
         "mode": "html",
-        "content": "<div style=\"border-left:3px solid #F58BB5;padding:2px 12px;line-height:1.45\"><strong style=\"color:#F58BB5;font-size:18px\">Moe Moe Kyun · Operasi server AIRI</strong><br>Vercel Functions · Prometheus · Cloud Services BINUS</div>",
+        "content": "<div style=\"border-left:3px solid #F58BB5;padding:2px 12px;line-height:1.45\"><strong style=\"color:#F58BB5;font-size:18px\">Operasi Server AIRI</strong><br>Vercel Functions · Prometheus · Cloud Services BINUS</div>",
         "code": {
           "language": "plaintext"
         }
