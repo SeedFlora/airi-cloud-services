@@ -21,11 +21,18 @@ export function methodNotAllowed(method) {
   return json({ error: { message: 'Metode HTTP tidak didukung.', type: 'invalid_request_error' } }, 405, { Allow: method })
 }
 
-const classroomSpaceOrigin = 'https://budijuarto-airi-cloud-services.static.hf.space'
 const allowedClassroomHeaders = ['authorization', 'content-type']
+
+function readClassroomSpaceOrigin() {
+  const value = process.env.CLASSROOM_SPACE_ORIGIN
+  const url = URL.parse(value ?? '')
+  if (url?.protocol === 'https:' && (value === url.origin || value === `${url.origin}/`))
+    return url.origin
+}
 
 /** @param {'GET' | 'POST'} method @param {(request: Request) => Response | Promise<Response>} handle */
 export function withClassroomCors(method, handle) {
+  const classroomSpaceOrigin = readClassroomSpaceOrigin()
   return async function (request) {
     const origin = request.headers.get('Origin')
     const headers = new Headers({ Vary: 'Origin' })

@@ -4,7 +4,7 @@ Praktikum BINUS ini menjalankan Project AIRI sebagai aplikasi chat yang mencari 
 
 ## 1. Siapkan source
 
-1. Buka repository praktikum yang dibagikan dosen. Clone repository ke komputer.
+1. Buka repository praktikum yang dibagikan dosen. Clone branch `panduan-praktikum-binus` untuk panduan dan notebook. Gunakan SHA pada `main` ketika mengulang deployment pengajar.
 2. Gunakan Git, Node.js 26 dan pnpm sesuai `packageManager` di `package.json`.
 3. Jalankan `corepack enable`, `pnpm install --frozen-lockfile`, lalu `pnpm run build:web`. Output ada di `apps/stage-web/dist`.
 4. Kenali `vercel.json`, `api/`, `supabase/`, dan `monitoring/`. Lihat tiap perubahan dari upstream sebelum menyalin pengaturan ke proyek akhir.
@@ -19,34 +19,53 @@ Gunakan [panduan Supabase](supabase/README.md) untuk menjalankan pemeriksaan RLS
 
 Frontend AIRI menggunakan Vue. Browser menjalankan model Qwen2.5-0.5B-Instruct dan model embedding Granite ONNX 384 dimensi melalui Transformers.js dan WASM CPU. Bobot diambil dari Hugging Face Hub saat pertama digunakan. Siapkan koneksi yang cukup untuk transfer sekitar 600 MB dan perangkat dengan RAM yang memadai. Model publik ini dapat diambil tanpa token inferensi. Rute API server yang lama tetap tersedia untuk mode inferensi terkelola bila lab membutuhkannya.
 
-Di Vercel, pilih **Add New → Project**, lalu impor repository GitHub. Pakai root repository, preset Vite, Node.js 26, `pnpm run build:web` dan `apps/stage-web/dist`. File `vercel.json` sudah menetapkan build dan fallback rute Vue.
+### Urutan deploy dari nol
 
-| Variable | Jenis | Nilai |
+1. Siapkan Supabase dan akun uji. Jalankan migrasi dari `supabase/migrations/` sesuai urutan nama file. Ambil Project URL dan publishable key.
+2. Di Hugging Face, buat Space dengan SDK **Static**. Catat origin HTTPS langsung dari aplikasi Space. Pilih URL yang berakhir `.static.hf.space` untuk deployment standar. URL `huggingface.co/spaces/...` membuka halaman repo Space.
+3. Di Vercel, impor repository GitHub. Gunakan root repository dan Node.js 26.x. Biarkan `vercel.json` menetapkan preset Vite, build, dan output. Perintah build efektif adalah `pnpm run build:web && node scripts/write-airi-static-manifest.mjs`. Output ada di `apps/stage-web/dist`.
+4. Masukkan variabel Production. Di `VITE_CLASSROOM_API_ORIGIN`, isi origin HTTPS production Vercel tempat API kelas berjalan. Untuk kedua variabel Space, isi origin HTTPS yang sama dari langkah 2. Gunakan origin biasa, seperti `https://app.example.com`, tanpa path, query, atau fragment.
+5. Deploy Vercel dan tunggu status **Ready**. Cocokkan domain Production dengan `VITE_CLASSROOM_API_ORIGIN`. Jika domain berubah, perbarui variabel dan redeploy.
+6. Build dan unggah Static Space. Pilih artefak workflow GitHub dengan SHA yang sudah diuji. Jika menyalin Vercel, gunakan manifest aset dari deployment **Ready** pada SHA tersebut.
+7. Buka deployment Vercel dan aplikasi langsung Space. Uji login dan logout pada kedua alamat. Buka halaman pengaturan Space lewat `/#/settings`. Gunakan dua akun untuk membuktikan pembatasan catatan.
+
+### Variabel Vercel Production
+
+| Variabel | Tipe | Nilai |
 | --- | --- | --- |
 | `ENABLE_EXPERIMENTAL_COREPACK` | Config | `1` |
-| `ONNXRUNTIME_NODE_INSTALL_CUDA` | Config | `skip` untuk build tanpa CUDA |
+| `ONNXRUNTIME_NODE_INSTALL_CUDA` | Config | `skip` |
 | `VITE_CLASSROOM_MODE` | Config | `1` |
-| `VITE_CLASSROOM_LOCAL_AI` | Config | `1` agar inferensi berjalan di browser |
-| `VITE_SUPABASE_URL` | Config | URL project Supabase |
+| `VITE_CLASSROOM_LOCAL_AI` | Config | `1` |
+| `VITE_SUPABASE_URL` | Config | Project URL Supabase |
 | `VITE_SUPABASE_PUBLISHABLE_KEY` | Config | Publishable key Supabase |
+| `VITE_CLASSROOM_API_ORIGIN` | Config | Origin HTTPS Vercel Production |
+| `VITE_CLASSROOM_SPACE_ORIGIN` | Config | Origin HTTPS aplikasi Static Space |
+| `CLASSROOM_SPACE_ORIGIN` | Config | Origin HTTPS aplikasi Static Space yang sama untuk CORS API |
 | `SUPABASE_SECRET_KEY` | Secret | Secret key Supabase |
-| `METRICS_TOKEN` | Secret | Token acak yang sama pada scraper, minimal 32 byte acak |
+| `METRICS_TOKEN` | Secret | Token acak yang sama pada Vercel dan scraper, minimal 32 byte acak |
 
-Simpan variabel untuk Production. Deploy dan cek status Ready, URL Production, serta log build. Buat deployment baru setelah perubahan variabel.
+`VITE_*` adalah konfigurasi publik dari build. Token inferensi Hugging Face tidak diperlukan saat AIRI memakai model publik di browser.
 
-1. Di Hugging Face pilih **New Space**, SDK **Static**, lalu buat Space. Alamat demo memakai domain `budijuarto-airi-cloud-services.static.hf.space`. Untuk Space lain, sesuaikan origin yang diizinkan di server dan transport Vue.
-2. Di GitHub pilih **Settings → Secrets and variables → Actions → Variables**. Masukkan `VITE_SUPABASE_URL` dan `VITE_SUPABASE_PUBLISHABLE_KEY`. Keduanya adalah konfigurasi publik. Pertahankan kunci layanan Supabase dan token scraper sebagai Secret Vercel.
-3. Ambil hasil build Vue dari GitHub Actions atau Vercel. Untuk GitHub, buka **Actions → Build AIRI for Hugging Face Spaces → Run workflow** dan unduh artefak `airi-hf-static`. Untuk Vercel, buka `/airi-static-manifest.json` pada deployment dan ambil aset publik sesuai daftar serta verifikasi ukuran dan SHA-256 setiap file. Salinan Vercel yang sama akan memilih rute hash saat dibuka pada domain Static Space yang terdaftar.
-4. Unggah build ke root Space memakai `hf upload <namespace>/<space> <folder-dist> --repo-type space`. Sertakan `README.md` dengan `sdk: static` dan `app_file: index.html`, serta lisensi sumber. Simpan kredensial unggah di CLI lokal.
-5. Buka **App** pada Space. Login ulang jika sudah login pada Vercel, karena kedua alamat menyimpan sesi secara terpisah.
+### Build Static dengan GitHub Actions
+
+1. Di **Settings → Secrets and variables → Actions → Variables**, tambahkan `VITE_SUPABASE_URL`, `VITE_SUPABASE_PUBLISHABLE_KEY`, `VITE_CLASSROOM_API_ORIGIN`, dan `VITE_CLASSROOM_SPACE_ORIGIN`.
+2. Buka **Actions → Build AIRI for Hugging Face Spaces → Run workflow**. Pilih branch yang memuat workflow dan kode deployment. Akses tulis diperlukan untuk menjalankan workflow secara manual.
+3. Saat run sukses, cocokkan git SHA. Unduh artefak `airi-hf-static`. Pastikan `index.html`, `README.md`, `LICENSE`, dan `assets/` berada di root folder hasil ekstrak.
+4. Setelah `hf auth login` lokal, jalankan `hf upload <namespace>/<space> <folder-dist> --repo-type space`. Jangan masukkan token ke repo atau hasil build.
+5. Buka tab **App** di Space. Cocokkan commit unggah pada tab **Files**. Jika variabel build berubah, jalankan workflow kembali sebelum upload.
+
+### Salin build Vercel yang sudah Ready
+
+File `airi-static-manifest.json` tersedia pada root URL produksi. Untuk setiap entri `files`, unduh `path` dari domain yang sama, pertahankan jalur folder, lalu cocokkan `size` dan `sha256`. Setelah menyiapkan semua aset, sertakan `LICENSE` dan `README.md` yang mencantumkan `sdk: static` serta `app_file: index.html`. Unggah folder yang berisi `index.html` di root. Pada origin Space yang terdaftar, bundle beralih ke rute hash dan memakai origin API Vercel yang dikompilasi saat build.
 
 ## 4. Uji login, RAG, dan isolasi data
 
 1. Buka URL Vercel dan Hugging Face pada browser tanpa sesi. Pastikan halaman meminta login. GET `/api/hf/v1/models` langsung ke Vercel tanpa bearer mengembalikan 401.
-2. Masuk sebagai akun A. Simpan catatan berjudul **Prosedur perpustakaan** dengan isi latihan **Kode uji rak buku adalah ANGGREK-247**.
+2. Masuk sebagai akun A. Simpan catatan **Panduan Praktikum Cloud Services** dengan isi sintetis **Kode akses simulasi praktikum adalah CLOUD-863.**
 3. Tanya **Apa kode uji rak buku menurut catatan saya?** Tunggu model siap di browser. Buka **Cuplikan catatan rujukan** dan bandingkan isinya dengan jawaban. Browser melakukan inferensi. Supabase menerima vektor untuk mencari catatan berdasarkan kebijakan RLS.
 4. Keluar dari A. Masuk sebagai B menggunakan profil terpisah atau jendela privat. Catatan A tidak terlihat. Pertanyaan yang sama tidak boleh mengambil konteks catatan A.
-5. Verifikasi kebijakan melalui tes SQL. Kemampuan menggunakan aplikasi dan izin membaca baris adalah pemeriksaan terpisah.
+5. Dari salinan lokal, jalankan `npx supabase init` jika config belum ada, lalu `npx supabase db start` dan `npx supabase test db`. Jalankan Docker lebih dahulu. Demo lokal menjalankan 29 pemeriksaan pgTAP, termasuk pengujian pencarian vektor dan isolasi antar akun.
 6. Untuk fakta kampus, coba `/binus Jam BINUS Support Bandung saat hari libur?` dan buka tautan sumber resmi. Perintah ini memakai ringkasan terverifikasi untuk enam topik. Untuk pertanyaan di luar cakupan, AIRI memberikan kanal rujukan.
 
 ## 5. Amati deployment
@@ -60,6 +79,12 @@ Ambil PDF pengetahuan dan ZIP dataset dari paket pengajar. PDF berisi fakta sert
 Untuk menguasai alur kerja, latih adapter LoRA Qwen2.5 0,5B selama empat epoch dengan notebook kelas. Bandingkan model dasar dan adapter pada enam pertanyaan uji dengan pengaturan generasi yang sama. Unduh ZIP adapter dan catatan evaluasi setelah selesai.
 
 Demo Colab melatih Qwen3 0,6B selama delapan epoch lalu melanjutkannya selama empat epoch, dengan tambahan 30 contoh latih dan enam contoh validasi yang menyertakan rujukan. Validation loss pada tahap lanjutan turun dari 1,0131 menjadi 0,9295. Pada 12 pertanyaan baru dari enam topik yang sama, adapter menyalin kutipan sesuai rujukan untuk 12 dari 12 pertanyaan ketika kutipan relevan diberikan di prompt. Buka `evaluasi-binus-qwen3-12epoch.json` di **AIRI BINUS - Qwen3 LoRA dan Evaluasi.zip** untuk memeriksa hasil per pertanyaan. Uji itu mengukur penyalinan rujukan pada skenario tersebut. Demo AIRI di Vercel dan Hugging Face memakai Qwen2.5 0,5B untuk chat di browser serta perintah `/binus` untuk rujukan kampus.
+
+### Ulangi pelatihan Qwen3 dengan data berkonteks
+
+Buka [notebook Qwen3 8+4](notebooks/airi-qwen3-8-plus-4.ipynb) pada Colab atau Kaggle. Gunakan ZIP dataset BINUS yang sama dengan latihan dasar. Notebook melatih delapan epoch dengan 36 contoh latih dan enam validasi. Lanjutkan empat epoch dengan gabungan 66 contoh latih dan 12 validasi. Terakhir, uji 12 pertanyaan terpisah dan simpan laporan pencocokan kutipan. Notebook mengunci revisi dasar dan memeriksa hash dataset.
+
+Contoh berkonteks pada notebook ini direkonstruksi dari enam topik dan rujukan yang terarsip. Hasil 12/12 berasal dari run Colab yang diarsipkan. Validasi notebook baru memeriksa template tokenizer pada 78 contoh dan menjalankan satu langkah optimisasi pada model Qwen3 kecil di CPU. Isi skor notebook baru dari hasil runtime GPU masing-masing.
 
 ## Bukti proyek akhir
 

@@ -14,6 +14,8 @@ jobs:
       ONNXRUNTIME_NODE_INSTALL_CUDA: skip
       NODE_OPTIONS: --max-old-space-size=4608
       TURBO_CONCURRENCY: '2'
+      VITE_CLASSROOM_API_ORIGIN: ${{ vars.VITE_CLASSROOM_API_ORIGIN }}
+      VITE_CLASSROOM_SPACE_ORIGIN: ${{ vars.VITE_CLASSROOM_SPACE_ORIGIN }}
     steps:
       - uses: actions/checkout@v6
         with:
@@ -33,6 +35,16 @@ jobs:
         run: |
           [[ "$VITE_SUPABASE_URL" =~ ^https://[a-z0-9]+\.supabase\.co/?$ ]]
           [[ "$VITE_SUPABASE_PUBLISHABLE_KEY" =~ ^sb_publishable_[A-Za-z0-9_-]+$ ]]
+          node --input-type=module <<'EOF'
+          for (const name of ['VITE_CLASSROOM_API_ORIGIN', 'VITE_CLASSROOM_SPACE_ORIGIN']) {
+            const value = process.env[name]
+            const url = URL.parse(value ?? '')
+            if (url?.protocol !== 'https:' || (value !== url.origin && value !== `${url.origin}/`)) {
+              console.error(`${name} must be an HTTPS origin without a path, query, or fragment.`)
+              process.exitCode = 1
+            }
+          }
+          EOF
 
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
@@ -45,7 +57,6 @@ jobs:
           VITE_APP_TARGET_HUGGINGFACE_SPACE: 'true'
           VITE_CLASSROOM_MODE: '1'
           VITE_CLASSROOM_LOCAL_AI: '1'
-          VITE_CLASSROOM_API_ORIGIN: https://airi-cloud-services.vercel.app
           VITE_SUPABASE_URL: ${{ vars.VITE_SUPABASE_URL }}
           VITE_SUPABASE_PUBLISHABLE_KEY: ${{ vars.VITE_SUPABASE_PUBLISHABLE_KEY }}
 
@@ -70,8 +81,8 @@ jobs:
 
           AIRI untuk praktikum BINUS dengan tampilan Vue, login kelas, dan catatan privat.
 
-          [AIRI di Vercel](https://airi-cloud-services.vercel.app) · [Proyek AIRI](https://github.com/moeru-ai/airi)
           EOF
+          printf '[AIRI di Vercel](%s) · [Proyek AIRI](https://github.com/moeru-ai/airi)\n' "$VITE_CLASSROOM_API_ORIGIN" >> "$dist/README.md"
 
       - uses: actions/upload-artifact@v7
         with:

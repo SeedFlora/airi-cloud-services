@@ -7,16 +7,11 @@ import { createClient } from '@supabase/supabase-js'
 import { computed, shallowRef } from 'vue'
 
 import { classroomLocalChat, classroomLocalModel, classroomLocalModels, classroomLocalNote } from './classroom-local-fetch'
-import { browserOrigin, isClassroomSpace, isHuggingFaceSpace } from './hosting'
+import { classroomApiOrigin, isClassroomSpace } from './hosting'
 
 export const classroomMode = import.meta.env.VITE_CLASSROOM_MODE === '1'
 export const classroomLocalAi = isClassroomSpace || import.meta.env.VITE_CLASSROOM_LOCAL_AI === '1'
 export const classroomModel = classroomLocalAi ? classroomLocalModel : 'openai/gpt-oss-20b'
-
-const productionApiOrigin = 'https://airi-cloud-services.vercel.app'
-const configuredApiOrigin = import.meta.env.VITE_CLASSROOM_API_ORIGIN
-const mirrorApiAllowed = isClassroomSpace && (!configuredApiOrigin || configuredApiOrigin === productionApiOrigin)
-const classroomApiOrigin = isHuggingFaceSpace ? (mirrorApiAllowed ? productionApiOrigin : undefined) : browserOrigin
 
 const supabaseUrl = import.meta.env.VITE_SUPABASE_URL
 const publishableKey = import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY
