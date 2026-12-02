@@ -4,13 +4,15 @@ import type { ClassroomLocalMessage, ClassroomLocalWorkerRequest, ClassroomLocal
 
 import { env, InterruptableStoppingCriteria, pipeline, TextStreamer } from '@huggingface/transformers'
 
+import { classroomLocalModel, classroomLocalModelRevision } from './classroom-chat-model'
+
 const workerScope = self as unknown as Pick<Worker, 'addEventListener' | 'postMessage'>
-const chatModel = 'onnx-community/Qwen2.5-0.5B-Instruct'
 const embeddingModel = 'onnx-community/granite-embedding-97m-multilingual-r2-ONNX'
 
 interface LocalPipelineOptions {
   device: 'wasm'
   dtype: 'q8'
+  revision?: string
   progress_callback: (event: ProgressInfo) => void
 }
 
@@ -73,9 +75,10 @@ function recentMessages(messages: ClassroomLocalMessage[]) {
 }
 
 async function generate(id: number, messages: ClassroomLocalMessage[], maxTokens: number, signal: AbortSignal) {
-  chat ??= await loadLocalPipeline('text-generation', chatModel, {
+  chat ??= await loadLocalPipeline('text-generation', classroomLocalModel, {
     device: 'wasm',
     dtype: 'q8',
+    revision: classroomLocalModelRevision,
     progress_callback: (event: ProgressInfo) => reportProgress(id, event),
   })
   signal.throwIfAborted()
@@ -93,16 +96,21 @@ async function generate(id: number, messages: ClassroomLocalMessage[], maxTokens
   const options = {
     max_new_tokens: maxTokens,
     do_sample: false,
+    add_special_tokens: false,
     return_full_text: false,
     stopping_criteria: stoppingCriteria,
     streamer,
   }
-  const output = await chat(recentMessages(messages), options)
+  // Pass the model's own template options before calling the text-generation pipeline.
+  const template = { tokenize: false, add_generation_prompt: true }
+  const prompt = chat.tokenizer.apply_chat_template(recentMessages(messages), template)
+  if (typeof prompt !== 'string')
+    throw new TypeError('The chat template did not return text.')
+  const output = await chat(prompt, options)
   signal.throwIfAborted()
 
   const completion = output[0]
-  const response = Array.isArray(completion) ? completion[0]?.generated_text : completion?.generated_text
-  const text = typeof response === 'string' ? response : response?.at(-1)?.content
+  const text = Array.isArray(completion) ? completion[0]?.generated_text : completion?.generated_text
   if (typeof text !== 'string' || !text.trim())
     throw new Error('AI lokal tidak menghasilkan jawaban.')
   return text.trim()

@@ -6,7 +6,8 @@ import { useProviderStore } from '@proj-airi/stage-ui/stores/providers/provider'
 import { createClient } from '@supabase/supabase-js'
 import { computed, shallowRef } from 'vue'
 
-import { classroomLocalChat, classroomLocalModel, classroomLocalModels, classroomLocalNote } from './classroom-local-fetch'
+import { classroomLocalModel } from './classroom-chat-model'
+import { classroomLocalChat, classroomLocalModels, classroomLocalNote } from './classroom-local-fetch'
 import { classroomApiOrigin, isClassroomSpace } from './hosting'
 
 export const classroomMode = import.meta.env.VITE_CLASSROOM_MODE === '1'
