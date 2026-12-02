@@ -15,9 +15,12 @@ Compose menyimpan database Prometheus dan Grafana dalam volume Docker. Jika peny
 ## Grafana Cloud tanpa collector lokal
 
 1. Di Grafana Cloud buka **Connections → Add new connection → Metrics Endpoint**.
-2. Tambahkan `https://<deployment>/api/metrics`, pilih autentikasi **Bearer**, lalu masukkan `METRICS_TOKEN` pada kolom kredensial.
-3. Jalankan **Test Connection** dan **Save Scrape Job**. Scrape dikelola Grafana Cloud dan berjalan setiap 60 detik.
-4. Impor dashboard `grafana/dashboards/airi-overview.json` dan pilih sumber Prometheus Grafana Cloud pada dropdown **Sumber data**. Pastikan label `job` pada panel status cocok dengan label scrape di Cloud. Jika label berbeda, sesuaikan filter `up{job="airi"}`.
+2. Buat scrape job `airi` untuk `https://<deployment>/api/metrics` dengan interval 60 detik.
+3. Pilih autentikasi **Bearer**. Isi kolom kredensial dengan nilai `METRICS_TOKEN`.
+4. Klik **Test Connection**. Jika berhasil, klik **Save Scrape Job**.
+5. Buka **Explore** dan pilih Hosted Prometheus. Jalankan `count_over_time(airi_requests_total{job="airi",outcome="success"}[3m])`. Nilai minimal 2 menunjukkan pengambilan berulang.
+6. Buka **Dashboards → New → Import**. Unggah [dashboard Moe Moe Kyun](grafana/import/airi-moe-moe-kyun-dashboard.json).
+7. Pilih Hosted Prometheus pada kolom **Prometheus AIRI**. Klik **Import**.
 
 ## Membaca metrik
 
@@ -26,7 +29,12 @@ Compose menyimpan database Prometheus dan Grafana dalam volume Docker. Jika peny
 | `min(up{job="airi"})` | Nilai 1 berarti scrape endpoint berhasil. |
 | `sum by(outcome) (rate(airi_requests_total[5m]))` | Hasil chat per detik selama 5 menit. Kalikan 60 untuk chat per menit. |
 | `sum(rate(airi_request_duration_seconds_sum{outcome="success"}[5m])) / (sum(rate(airi_request_duration_seconds_count{outcome="success"}[5m])) > 0)` | Durasi rata-rata chat sukses dalam detik. Jendela tanpa chat sukses tidak menghasilkan nilai. |
+| `100 * airi_metrics_process_cpu_cores{job="airi"}` | CPU proses Node.js saat pengambilan metrik. Nilai 100% setara satu inti logis. |
+| `airi_metrics_process_resident_memory_bytes{job="airi"}` | RAM resident proses Node.js yang menjawab `/api/metrics`. |
+| `airi_metrics_collection_duration_seconds{job="airi"}` | Waktu pengumpulan metrik setelah otorisasi. |
 
 Dashboard mengamati hasil chat yang melewati batas pemakaian. Pemeriksaan model, pembuatan catatan, dan request yang ditolak oleh autentikasi atau kuota berada di luar hitungan ini.
+
+CPU dan RAM mengukur proses Vercel yang menangani scrape. Pengambilan berikutnya dapat mencapai instance berbeda. Mode Qwen di browser menggunakan sumber daya perangkat pengguna.
 
 Rujukan [Konfigurasi Prometheus](https://prometheus.io/docs/prometheus/latest/configuration/configuration/) · [Provisioning Grafana](https://grafana.com/docs/grafana/latest/administration/provisioning/) · [Grafana Cloud Metrics Endpoint](https://grafana.com/docs/grafana-cloud/send-data/metrics/metrics-prometheus/prometheus-config-examples/integration-guide/).
