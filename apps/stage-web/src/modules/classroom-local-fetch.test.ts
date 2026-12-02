@@ -89,10 +89,77 @@ describe('exact access code from a local classroom note', () => {
     expect(model.generateClassroomLocalReply).not.toHaveBeenCalled()
   })
 
-  it('leaves ordinary chat unchanged and respects the notes opt-out', async () => {
+  it('sends the original question to general chat without stage metadata or note retrieval', async () => {
+    const { client, from, rpc } = localClient([cloudNote])
+    const ordinaryQuestion = 'Bagaimana cara kerja load balancer?'
+
+    expect(await answer(`[2026-12-02 07:50] ${ordinaryQuestion}\n[Context]\n- system:airi-runtime-prompt: Stage metadata`, client)).toBe('Jawaban model reguler')
+    expect(from).not.toHaveBeenCalled()
+    expect(rpc).not.toHaveBeenCalled()
+    expect(model.generateClassroomLocalReply.mock.calls[0]?.[0]?.at(-1)).toEqual({ role: 'user', content: ordinaryQuestion })
+    expect(classroomLocalSources.value).toEqual([])
+  })
+
+  it('uses the fine-tuning chat format for public cloud questions', async () => {
+    const { client, from, rpc } = localClient([cloudNote])
+    const question = 'Apa perbedaan IaaS dan PaaS?'
+
+    expect(await answer(question, client)).toBe('Jawaban model reguler')
+    const sent = model.generateClassroomLocalReply.mock.calls[0]?.[0]
+    expect(sent).toEqual([
+      { role: 'system', content: 'Answer the user’s last question directly and accurately, in the same language.' },
+      { role: 'user', content: question },
+    ])
+    expect(from).not.toHaveBeenCalled()
+    expect(rpc).not.toHaveBeenCalled()
+  })
+
+  it.each([
+    'Apa itu cloud computing?',
+    'Apa itu cloud computing? Jawab dalam satu kalimat.',
+    'Untuk mahasiswa yang baru belajar, apa itu komputasi awan? Jelaskan singkat.',
+  ])('normalizes a standalone cloud definition question: %s', async (question) => {
+    const { client } = localClient([])
+
+    expect(await answer(question, client)).toBe('Jawaban model reguler')
+    expect(model.generateClassroomLocalReply.mock.calls[0]?.[0]?.at(-1)).toEqual({
+      role: 'user',
+      content: 'Apa itu komputasi awan? Jawab dalam satu kalimat.',
+    })
+  })
+
+  it('preserves additional requirements and English definition questions', async () => {
+    const { client } = localClient([])
+    const prompts = ['Apa itu cloud computing dan bagaimana biaya egress dihitung?', 'What is cloud computing?']
+    for (const question of prompts)
+      await answer(question, client)
+
+    expect(model.generateClassroomLocalReply.mock.calls.map(([messages]) => messages.at(-1).content)).toEqual(prompts)
+  })
+
+  it('keeps prior turns when normalizing a cloud definition question', async () => {
+    const { client } = localClient([])
+    const history = [
+      { role: 'user', content: 'Saya sedang mempelajari konsep jaringan.' },
+      { role: 'assistant', content: 'Mari mulai dengan jaringan dasar.' },
+    ]
+    const request = new Request('https://classroom.example/api/hf/v1/chat/completions', {
+      method: 'POST',
+      body: JSON.stringify({ messages: [...history, { role: 'user', content: 'Apa itu cloud computing?' }] }),
+    })
+
+    expect((await classroomLocalChat(request, client)).status).toBe(200)
+    expect(model.generateClassroomLocalReply.mock.calls[0]?.[0]?.slice(1)).toEqual([
+      ...history,
+      { role: 'user', content: 'Apa itu komputasi awan? Jawab dalam satu kalimat.' },
+    ])
+  })
+
+  it('respects explicit choices to include or exclude notes', async () => {
     const { client, from, rpc } = localClient([cloudNote])
 
-    expect(await answer('Bagaimana cara kerja cloud computing?', client)).toBe('Jawaban model reguler')
+    expect(await answer('Apa topik praktikum ini?', client, { use_notes: true })).toBe('Jawaban model reguler')
+    expect(classroomLocalSources.value.map(note => note.id)).toEqual(['cloud'])
     expect(await answer(question, client, { use_notes: false })).toBe('Jawaban model reguler')
     expect(from).toHaveBeenCalledTimes(1)
     expect(rpc).toHaveBeenCalledTimes(1)
