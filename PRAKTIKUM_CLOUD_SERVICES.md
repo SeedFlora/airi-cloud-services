@@ -120,7 +120,10 @@ Vercel menjalankan endpoint `/api/metrics`. Jalankan Prometheus dan Grafana pada
 
 ## 6. Latih adapter dengan data BINUS
 
-Ambil PDF pengetahuan dan ZIP dataset dari paket pengajar. PDF berisi fakta serta rujukan. ZIP berisi 36 contoh latih, 6 validasi, dan 6 uji. Jalankan [notebook praktikum](notebooks/airi-fine-tuning-colab-kaggle.ipynb) di Colab T4 atau Kaggle GPU. Di Colab, jika pemilih file dalam sel tidak muncul, gunakan **Files → Upload to session storage** dan isi `DATA_LOCATION` dengan `/content/binus-finetune-data.zip`.
+1. Baca [PDF Materi Pengetahuan BINUS untuk AIRI](data/binus/materi-pengetahuan-binus-untuk-airi.pdf) untuk memeriksa fakta kampus dan rujukannya.
+2. Unduh [ZIP dataset BINUS](https://raw.githubusercontent.com/SeedFlora/airi-cloud-services/panduan-praktikum-binus/data/binus/binus-finetune-data.zip). Paket ini berisi 36 contoh latih, 6 validasi, dan 6 uji.
+3. Buka [notebook praktikum langsung di Google Colab](https://colab.research.google.com/github/SeedFlora/airi-cloud-services/blob/panduan-praktikum-binus/notebooks/airi-fine-tuning-colab-kaggle.ipynb). Pilih runtime GPU T4 jika tersedia. Untuk Kaggle, gunakan [file notebook](notebooks/airi-fine-tuning-colab-kaggle.ipynb).
+4. Pada bagian **Impor dataset BINUS**, pilih ZIP yang sudah diunduh. Jika pemilih file tidak muncul, unggah lewat **Files → Upload to session storage**, lalu isi `DATA_LOCATION` dengan `/content/binus-finetune-data.zip`.
 
 Untuk menguasai alur kerja, latih adapter LoRA Qwen2.5 0,5B selama empat epoch dengan notebook kelas. Bandingkan model dasar dan adapter pada enam pertanyaan uji dengan pengaturan generasi yang sama. Unduh ZIP adapter dan catatan evaluasi setelah selesai.
 
@@ -128,7 +131,7 @@ Demo Colab melatih Qwen3 0,6B selama delapan epoch lalu melanjutkannya selama em
 
 ### Ulangi pelatihan Qwen3 dengan data berkonteks
 
-Buka [notebook Qwen3 8+4](notebooks/airi-qwen3-8-plus-4.ipynb) pada Colab atau Kaggle. Gunakan ZIP dataset BINUS yang sama dengan latihan dasar. Notebook melatih delapan epoch dengan 36 contoh latih dan enam validasi. Lanjutkan empat epoch dengan gabungan 66 contoh latih dan 12 validasi. Terakhir, uji 12 pertanyaan terpisah dan simpan laporan pencocokan kutipan. Notebook mengunci revisi dasar dan memeriksa hash dataset.
+Buka [notebook Qwen3 8+4 di Google Colab](https://colab.research.google.com/github/SeedFlora/airi-cloud-services/blob/panduan-praktikum-binus/notebooks/airi-qwen3-8-plus-4.ipynb) atau impor [file notebook](notebooks/airi-qwen3-8-plus-4.ipynb) ke Kaggle. Gunakan ZIP dataset BINUS yang sama dengan latihan dasar. Notebook melatih delapan epoch dengan 36 contoh latih dan enam validasi. Lanjutkan empat epoch dengan gabungan 66 contoh latih dan 12 validasi. Terakhir, uji 12 pertanyaan terpisah dan simpan laporan pencocokan kutipan. Notebook mengunci revisi dasar dan memeriksa hash dataset.
 
 Contoh berkonteks pada notebook ini direkonstruksi dari enam topik dan rujukan yang terarsip. Hasil 12/12 berasal dari run Colab yang diarsipkan. Validasi notebook baru memeriksa template tokenizer pada 78 contoh dan menjalankan satu langkah optimisasi pada model Qwen3 kecil di CPU. Isi skor notebook baru dari hasil runtime GPU masing-masing.
 
