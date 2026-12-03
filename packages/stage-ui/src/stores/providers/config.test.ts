@@ -1,8 +1,9 @@
 import type { InferenceServiceProvider } from '../../libs/providers/types'
 
 import { createPinia, setActivePinia } from 'pinia'
+import { createSyncedPiniaPlugin } from 'pinia-plugin-synced'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { createApp, nextTick } from 'vue'
+import { createApp, isReactive, nextTick } from 'vue'
 
 import { useSyncPreferencesStore } from '../sync-preferences'
 import { useProviderConfigStore } from './config'
@@ -92,9 +93,8 @@ const officialProvider = {
   configuredBy: 'authentication',
 } satisfies InferenceServiceProvider
 
-function installStore() {
+function installStore(pinia = createPinia()) {
   const app = createApp({})
-  const pinia = createPinia()
   app.use(pinia)
   setActivePinia(pinia)
   return useProviderConfigStore()
@@ -127,6 +127,39 @@ describe('provider config store', () => {
     vi.clearAllMocks()
     vi.unstubAllGlobals()
     vi.useRealTimers()
+  })
+
+  it('returns cloneable existing provider data when synchronized classroom initialization repeats', async () => {
+    const pinia = createPinia()
+    const runtime = createSyncedPiniaPlugin({
+      callTimeout: 1000,
+      leadership: 'leader-only',
+      namespace: `classroom:${crypto.randomUUID()}`,
+    })
+    pinia.use(runtime.plugin)
+
+    try {
+      await vi.waitFor(() => expect(runtime.isLeader()).toBe(true))
+      const store = installStore(pinia)
+      const providerId = 'classroom-hf'
+      const config = { baseUrl: 'https://example.com/v1', model: 'example-model', options: { enabled: true } }
+      await store.ensureProvider(providerId, 'openai-compatible', config)
+      expect(isReactive(store.getProvider(providerId))).toBe(true)
+
+      const existing = await store.ensureProvider(providerId, 'openai-compatible', { model: 'unused-default' })
+
+      expect(existing).toEqual({
+        id: providerId,
+        definitionId: 'openai-compatible',
+        config,
+        status: 'unconfigured',
+        configuredBy: 'user',
+      })
+      expect(store.getProviderConfig(providerId)).toEqual(config)
+    }
+    finally {
+      runtime.dispose()
+    }
   })
 
   it('sends no request while the provider sync is off on this device', async () => {

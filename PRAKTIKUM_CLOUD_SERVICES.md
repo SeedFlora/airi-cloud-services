@@ -1,6 +1,6 @@
 # Praktikum Penutup Cloud Services
 
-Praktikum BINUS ini menjalankan Project AIRI sebagai aplikasi chat dengan pencarian catatan pemilik akun. GitHub menyimpan source. Vercel menjalankan AIRI dan API. Hugging Face Static Space menayangkan build Vue AIRI dan Hub menyediakan model publik. Transformers.js menjalankan chat dan embedding di browser. Supabase menangani login, PostgreSQL dengan pgvector, dan metrik server. Prometheus mengumpulkan metrik, lalu Grafana menampilkannya.
+Praktikum BINUS ini menjalankan Project AIRI sebagai aplikasi chat dengan pencarian catatan pemilik akun. GitHub menyimpan source. Vercel menjalankan AIRI dan API. Hugging Face Static Space menayangkan build Vue AIRI dan Hub menyediakan model publik. Qwen untuk chat umum berjalan pada CPU Vercel. Granite membuat embedding catatan di browser. Supabase menangani login, PostgreSQL dengan pgvector, dan metrik server. Prometheus mengumpulkan metrik, lalu Grafana menampilkannya.
 
 ## 1. Siapkan source
 
@@ -8,6 +8,8 @@ Praktikum BINUS ini menjalankan Project AIRI sebagai aplikasi chat dengan pencar
 2. Gunakan Git, Node.js 26 dan pnpm sesuai `packageManager` di `package.json`.
 3. Jalankan `corepack enable`, `pnpm install --frozen-lockfile`, lalu `pnpm run build:web`. Output ada di `apps/stage-web/dist`.
 4. Kenali `vercel.json`, `api/`, `supabase/`, dan `monitoring/`. Lihat tiap perubahan dari upstream sebelum menyalin pengaturan ke proyek akhir.
+
+Jika memakai Codespaces, pilih branch `panduan-praktikum-binus` lalu **Code → Codespaces → Create codespace**. GitHub sudah menyalin branch ke workspace. Buka terminal Bash, cek `node --version`, gunakan Node 26 dan pnpm sesuai `package.json`, lalu jalankan langkah instalasi dan build di atas. Gunakan `cat vercel.json` untuk membaca konfigurasi. Uji alur klasikal lengkap melalui URL Vercel setelah deploy.
 
 ## 2. Siapkan Supabase
 
@@ -19,13 +21,13 @@ Ambil Project URL dan publishable key untuk frontend. Gunakan secret key Supabas
 
 ## 3. Siapkan Vercel dan Hugging Face Static Space
 
-Frontend AIRI menggunakan Vue. Browser menjalankan versi Qwen2.5-0.5B-Instruct yang dilatih ulang untuk materi cloud dan model embedding Granite ONNX 384 dimensi melalui Transformers.js dan WASM CPU. Browser mengambil bobot publik dari Hugging Face Hub saat pertama kali memakai tiap model. Unduhan model publik dapat dilakukan tanpa token inferensi. Rute API server tersedia untuk konfigurasi inferensi terkelola.
+Frontend AIRI menggunakan Vue. Vercel menjalankan Qwen2.5-0.5B-Instruct yang dilatih ulang untuk materi cloud memakai ONNX Runtime CPU. Build Vercel mengambil model publik dengan revisi dan SHA-256 yang dipin di GitHub. Kedua situs memakai API Vercel untuk chat umum. Granite membuat embedding 384 dimensi di browser saat catatan disimpan atau dicari. PostgreSQL dengan pgvector mencari catatan milik akun yang sedang masuk melalui RLS.
 
 ### Urutan deploy dari nol
 
 1. Siapkan Supabase dan akun uji. Jalankan migrasi dari `supabase/migrations/` sesuai urutan nama file. Ambil Project URL dan publishable key.
 2. Di Hugging Face, buat Space dengan SDK **Static**. Catat origin HTTPS langsung dari aplikasi Space. Pilih URL yang berakhir `.static.hf.space` untuk deployment standar. URL `huggingface.co/spaces/...` membuka halaman repo Space.
-3. Di Vercel, impor repository GitHub. Gunakan root repository dan Node.js 26.x. Biarkan `vercel.json` menetapkan preset Vite, build, dan output. Perintah build efektif adalah `pnpm run build:web && node scripts/write-airi-static-manifest.mjs`. Output ada di `apps/stage-web/dist`.
+3. Di Vercel, impor repository GitHub. Gunakan root repository dan Node.js 26.x. Biarkan `vercel.json` menetapkan preset Vite, build, dan output. Perintah build efektif adalah `pnpm run build:web && node scripts/write-airi-static-manifest.mjs && node scripts/stage-airi-cpu-model.mjs --if-enabled`. Output ada di `apps/stage-web/dist`.
 4. Masukkan variabel Production. Di `VITE_CLASSROOM_API_ORIGIN`, isi origin HTTPS production Vercel tempat API kelas berjalan. Untuk kedua variabel Space, isi origin HTTPS yang sama dari langkah 2. Gunakan origin biasa, seperti `https://app.example.com`, tanpa path, query, atau fragment.
 5. Deploy Vercel dan tunggu status **Ready**. Cocokkan domain Production dengan `VITE_CLASSROOM_API_ORIGIN`. Jika domain berubah, perbarui variabel dan redeploy.
 6. Build dan unggah Static Space. Pilih artefak workflow GitHub dengan SHA yang sudah diuji. Jika menyalin Vercel, gunakan manifest aset dari deployment **Ready** pada SHA tersebut.
@@ -37,6 +39,9 @@ Frontend AIRI menggunakan Vue. Browser menjalankan versi Qwen2.5-0.5B-Instruct y
 | --- | --- | --- |
 | `ENABLE_EXPERIMENTAL_COREPACK` | Config | `1` |
 | `ONNXRUNTIME_NODE_INSTALL_CUDA` | Config | `skip` |
+| `VERCEL_SUPPORT_LARGE_FUNCTIONS` | Config | `1` |
+| `AIRI_CLASSROOM_CHAT_BACKEND` | Config | `vercel-cpu` |
+| `VITE_CLASSROOM_CHAT_BACKEND` | Config | `vercel-cpu` |
 | `VITE_CLASSROOM_MODE` | Config | `1` |
 | `VITE_CLASSROOM_LOCAL_AI` | Config | `1` |
 | `VITE_SUPABASE_URL` | Config | Project URL Supabase |
@@ -47,7 +52,7 @@ Frontend AIRI menggunakan Vue. Browser menjalankan versi Qwen2.5-0.5B-Instruct y
 | `SUPABASE_SECRET_KEY` | Secret | Secret key Supabase |
 | `METRICS_TOKEN` | Secret | Token acak yang sama pada Vercel dan scraper, minimal 32 byte acak |
 
-`VITE_*` adalah konfigurasi publik dari build. Token inferensi Hugging Face tidak diperlukan saat AIRI memakai model publik di browser.
+`VITE_*` adalah konfigurasi publik dari build. Build CPU mengambil model publik dari Hub tanpa token inferensi Hugging Face.
 
 ### Build Static dengan GitHub Actions
 
@@ -65,12 +70,12 @@ File `airi-static-manifest.json` tersedia pada root URL produksi. Untuk setiap e
 
 1. Buka URL Vercel dan Hugging Face pada browser tanpa sesi. Pastikan halaman meminta login. GET `/api/hf/v1/models` langsung ke Vercel tanpa bearer mengembalikan 401.
 2. Masuk sebagai akun A. Simpan catatan **Panduan Praktikum Cloud Services** dengan isi sintetis **Kode akses simulasi praktikum adalah CLOUD-863.**
-3. Tanya **Apa kode uji rak buku menurut catatan saya?** Tunggu model siap di browser. Buka **Cuplikan catatan rujukan** dan bandingkan isinya dengan jawaban. Browser melakukan inferensi. Supabase menerima vektor untuk mencari catatan berdasarkan kebijakan RLS.
+3. Tanya **Apa kode uji rak buku menurut catatan saya?** Tunggu embedding Granite siap di browser. Buka **Cuplikan catatan rujukan** dan bandingkan isinya dengan jawaban. Supabase memakai fungsi `match_cloud_documents` untuk merangking vektor menurut kemiripan kosinus dengan kebijakan RLS.
 4. Keluar dari A. Masuk sebagai B menggunakan profil terpisah atau jendela privat. Catatan A tidak terlihat. Pertanyaan yang sama tidak boleh mengambil konteks catatan A.
 5. Dari salinan lokal, jalankan `npx supabase init` jika config belum ada, lalu `npx supabase db start` dan `npx supabase test db`. Jalankan Docker lebih dahulu. Demo lokal menjalankan 29 pemeriksaan pgTAP, termasuk pengujian pencarian vektor dan isolasi antar akun.
-6. Untuk fakta kampus, coba `/binus Jam BINUS Support Bandung saat hari libur?` dan buka tautan sumber resmi. Perintah ini memakai ringkasan terverifikasi untuk enam topik. Untuk pertanyaan di luar cakupan, AIRI memberikan kanal rujukan.
+6. Untuk fakta kampus, coba **Apa itu BINUSMAYA?**, **BINUS itu apa sih?**, atau **kampus binus lokasi dimana**. Cocokkan jawaban dengan halaman PDF lalu buka tautan sumber resmi. Awalan `/binus` bersifat opsional. AIRI mengenali topik dan beberapa variasi kata dari PDF. Jika topik atau kampus ambigu, sebutkan satu topik dan kampus. Untuk fakta tanpa dukungan materi, AIRI memberi kanal rujukan resmi.
 
-Untuk chat umum, mulai percakapan baru dan coba **Apa itu cloud computing?**. AIRI menyamakan beberapa bentuk pertanyaan definisi singkat yang menggunakan istilah *cloud computing* dan *komputasi awan*. Qwen menghasilkan jawabannya di browser. Untuk memakai catatan, sebutkan catatan di pertanyaan. API chat juga menerima pilihan `use_notes`.
+Untuk chat umum, mulai percakapan baru dan coba **Apa itu cloud computing?**. Qwen menghasilkan jawaban umum di Vercel. Uji di kedua situs dan cek bahwa browser tidak mengunduh berkas bobot Qwen 632 MB. Untuk memakai catatan, sebutkan catatan di pertanyaan. API chat juga menerima pilihan `use_notes`.
 
 Unggah [notebook pelatihan](docs/airi-cloud-chat-colab.ipynb) ke Colab dan pilih GPU Tesla T4. Jalankan enam epoch LoRA dengan 72 pertanyaan latihan, lalu bandingkan jawaban sebelum dan sesudah pada empat pertanyaan terpisah. Unduh ZIP berisi adapter dan laporan dari panel **Files**. Gabungkan adapter dengan revisi model dasar yang sama, ekspor ke ONNX, lalu uji di browser sebelum memasang revisi baru pada kedua situs. Revisi model yang dipakai AIRI tercatat dalam `classroom-chat-model.ts`.
 
@@ -93,7 +98,7 @@ Ambil PDF pengetahuan dan ZIP dataset dari paket pengajar. PDF berisi fakta sert
 
 Untuk menguasai alur kerja, latih adapter LoRA Qwen2.5 0,5B selama empat epoch dengan notebook kelas. Bandingkan model dasar dan adapter pada enam pertanyaan uji dengan pengaturan generasi yang sama. Unduh ZIP adapter dan catatan evaluasi setelah selesai.
 
-Demo Colab melatih Qwen3 0,6B selama delapan epoch lalu melanjutkannya selama empat epoch, dengan tambahan 30 contoh latih dan enam contoh validasi yang menyertakan rujukan. Validation loss pada tahap lanjutan turun dari 1,0131 menjadi 0,9295. Pada 12 pertanyaan baru dari enam topik yang sama, adapter menyalin kutipan sesuai rujukan untuk 12 dari 12 pertanyaan ketika kutipan relevan diberikan di prompt. Buka `evaluasi-binus-qwen3-12epoch.json` di **AIRI BINUS - Qwen3 LoRA dan Evaluasi.zip** untuk memeriksa hasil per pertanyaan. Uji itu mengukur penyalinan rujukan pada skenario tersebut. Demo AIRI di Vercel dan Hugging Face memakai Qwen2.5 0,5B untuk chat di browser serta perintah `/binus` untuk rujukan kampus.
+Demo Colab melatih Qwen3 0,6B selama delapan epoch lalu melanjutkannya selama empat epoch, dengan tambahan 30 contoh latih dan enam contoh validasi yang menyertakan rujukan. Validation loss pada tahap lanjutan turun dari 1,0131 menjadi 0,9295. Pada 12 pertanyaan baru dari enam topik yang sama, adapter menyalin kutipan sesuai rujukan untuk 12 dari 12 pertanyaan ketika kutipan relevan diberikan di prompt. Buka `evaluasi-binus-qwen3-12epoch.json` di **AIRI BINUS - Qwen3 LoRA dan Evaluasi.zip** untuk memeriksa hasil per pertanyaan. Uji itu mengukur penyalinan rujukan pada skenario tersebut. Demo AIRI di Vercel dan Hugging Face memakai Qwen2.5 0,5B di CPU Vercel untuk chat umum. Pertanyaan kampus yang dikenali memakai jawaban berbasis materi PDF dan rujukan resmi.
 
 ### Ulangi pelatihan Qwen3 dengan data berkonteks
 

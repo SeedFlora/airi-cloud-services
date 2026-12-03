@@ -52,6 +52,9 @@
     "open:ios": "pnpm -rF @proj-airi/stage-pocket run open:ios",
     "knip": "knip"
   },
+  "dependencies": {
+    "@huggingface/transformers": "catalog:"
+  },
   "devDependencies": {
     "@alint-js/cli": "catalog:",
     "@alint-js/plugin-js": "catalog:",

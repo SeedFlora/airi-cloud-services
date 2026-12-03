@@ -1,4 +1,4 @@
-import { CHAT_MODEL } from '../../_lib/hugging-face.js'
+import { classroomChatBackend } from '../../_lib/classroom-chat.js'
 import { errorResponse, json, methodNotAllowed, withClassroomCors } from '../../_lib/http.js'
 import { requireSession } from '../../_lib/supabase.js'
 
@@ -9,7 +9,8 @@ export default {
 
     try {
       await requireSession(request)
-      return json({ object: 'list', data: [{ id: CHAT_MODEL, object: 'model', created: 0, owned_by: 'openai' }] })
+      const backend = classroomChatBackend()
+      return json({ object: 'list', data: [{ id: backend.model, object: 'model', created: 0, owned_by: backend.owner }] })
     }
     catch (error) {
       return errorResponse(error)
