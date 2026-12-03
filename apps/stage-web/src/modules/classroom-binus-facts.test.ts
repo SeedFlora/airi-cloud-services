@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 
 import { answerBinusQuestion } from './classroom-binus-facts'
 
-describe('BINUS source answers', () => {
+describe('campus answers from BINUS sources', () => {
   it.each([
     ['Di akun mana saya lihat hasil TPKS dan status pelunasan?', 'akun pendaftaran', 'https://gabung.binus.ac.id/'],
     ['Apakah Enrichment jalur riset memberi pembimbing secara otomatis?', 'koordinator program studi', 'https://socs.binus.ac.id/program-activity/internship-overview/'],
@@ -18,16 +18,46 @@ describe('BINUS source answers', () => {
   })
 
   it.each([
+    ['Apa itu BINUS?', 'Universitas Bina Nusantara', '1', 'https://binus.ac.id/bandung/campuslife-paskal/'],
+    ['Di mana alamat Kampus Paskal Bandung?', 'Bandung 40181', '1', 'https://support.binus.ac.id/919-1911607'],
+    ['Apa fokus Digital and Smart Technology di Computer Science BINUS Bandung?', 'Cloud Computing', '2', 'https://gabung.binus.ac.id/program/computer-science-bandung/'],
+    ['Apa itu BINUSMAYA?', 'Learning Management System', '3', 'https://lms.binus.ac.id/'],
+    ['/binus Apa gunanya Library and Knowledge Center?', 'sumber cetak dan digital', '3', 'https://binus.ac.id/bandung/library-knowledge-center-lkc/'],
+    ['Di mana saya melihat kalender admisi BINUS Bandung?', 'Tes Potensi Keberhasilan Studi', '4', 'https://gabung.binus.ac.id/admission-calendar/?campus-location=binus-bandung&degree=s1'],
+    ['Apa itu BINUS Support?', 'Student Services Center', '5', 'https://support.binus.ac.id/398-2011033'],
+    ['Boleh saya kirim OTP BINUSMAYA?', 'Simpan kata sandi dan kode OTP', '5', 'https://support.binus.ac.id/398-2011033'],
+    ['Apa hubungan internship dengan Enrichment BINUS?', 'dalam lingkungan kerja', '6', 'https://socs.binus.ac.id/program-activity/internship-overview/'],
+  ])('grounds %s in the teaching PDF and an official BINUS source', (message, expectation, page, url) => {
+    const reply = answerBinusQuestion(message)
+
+    expect(reply).toContain(expectation)
+    expect(reply).toContain(`Materi Pengetahuan BINUS untuk AIRI, hlm. ${page}`)
+    expect(reply).toContain(`](${url})`)
+  })
+
+  it.each([
     '/binus',
     '/binus Berapa uang pangkal gelombang terbaru?',
     '/binus Apakah Research termasuk Enrichment dan perpustakaan Bandung punya jurnal daring?',
     '/binus Apakah perpustakaan BINUS Jakarta bisa diakses alumni?',
     '/binus Kapan LKC Paskal buka saat libur?',
+    'Berapa tarif parkir Kampus Paskal hari ini?',
+    'Kapan BINUS Malang buka dan apa jam layanannya?',
+    'Berapa biaya terbaru Computer Science BINUS Bandung?',
   ])('does not supply facts for %s without a matching source topic', (message) => {
     expect(answerBinusQuestion(message)).toContain('belum punya rujukan yang cukup')
   })
 
-  it.each(['Apa itu BINUS?', 'Bahas perintah /binus', '/binus-help'])('leaves %s to regular chat', (message) => {
+  it.each([
+    'Apa itu cloud computing?',
+    'Apa perbedaan IaaS dan PaaS?',
+    'Bagaimana elastisitas membantu toko daring?',
+    'Apa itu Learning Management System?',
+    'Bahas perintah /binus',
+    '/binus-help',
+    'Apa kode praktikum BINUS menurut catatan saya?',
+    'According to my notes, how does BINUSMAYA work?',
+  ])('leaves %s to general chat or private notes', (message) => {
     expect(answerBinusQuestion(message)).toBeUndefined()
   })
 })
