@@ -24,7 +24,7 @@ Pastikan hasilnya `v26.x.x` dan `11.24.0`. Di terminal baru, jalankan kembali `n
 pnpm install --frozen-lockfile && pnpm run build:web
 ```
 
-Branch praktikum memakai ONNX Runtime untuk CPU yang sudah disertakan dalam paket. Setelah build berhasil, buka `apps/stage-web/dist/index.html` di Explorer untuk memastikan berkas hasil tersedia. Kenali `vercel.json`, `api/`, `supabase/`, dan `monitoring/`, lalu uji alur aplikasi melalui URL Vercel setelah deploy. Gunakan SHA pada `main` ketika mengulang deployment pengajar.
+Branch praktikum memakai ONNX Runtime untuk CPU yang sudah disertakan dalam paket. Turbo membangun satu paket pada satu waktu untuk mengurangi penggunaan RAM di Codespace kelas. Setelah build berhasil, buka `apps/stage-web/dist/index.html` di Explorer untuk memastikan berkas hasil tersedia. Kenali `vercel.json`, `api/`, `supabase/`, dan `monitoring/`, lalu uji alur aplikasi melalui URL Vercel setelah deploy. Gunakan SHA pada `main` ketika mengulang deployment pengajar.
 
 ## 2. Siapkan Supabase
 
