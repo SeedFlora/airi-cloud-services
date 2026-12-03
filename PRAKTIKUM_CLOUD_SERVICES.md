@@ -28,7 +28,9 @@ Branch praktikum memakai ONNX Runtime untuk CPU yang sudah disertakan dalam pake
 
 ## 2. Siapkan Supabase
 
-Buat project kosong jika tersedia. Di SQL Editor, jalankan semua file dalam `supabase/migrations/` berdasarkan urutan nama file. Buka Authentication dan pastikan provider Email aktif. Buat dua pengguna uji melalui **Users → Add user → Create user**, dengan alamat uji berbeda dan **Auto Confirm User**. Masukkan dua UID uji ke daftar akses AIRI sesuai [panduan Supabase](supabase/README.md). Pada project bersama, pertahankan konfigurasi Auth yang dipakai aplikasi lain dan atur akses hanya melalui daftar khusus AIRI.
+Buat project kosong jika tersedia. Di SQL Editor, jalankan semua file dalam `supabase/migrations/` berdasarkan urutan nama file. Buka Authentication dan pastikan provider Email aktif. Buat dua pengguna uji melalui **Users → Add user → Create user**, dengan alamat uji berbeda dan **Auto Confirm User**. Pada project bersama, pertahankan konfigurasi Auth yang dipakai aplikasi lain dan atur akses hanya melalui daftar khusus AIRI.
+
+**Beri akses siswa yang sudah punya akun.** Temukan emailnya di **Authentication → Users**. Di **SQL Editor → New query**, jalankan [kueri pemberian akses melalui email](supabase/README.md#beri-akses-kelas-melalui-email). Periksa hasil `anggota_kelas` dan `email_terkonfirmasi`, lalu uji tombol **Masuk** di AIRI. Ulangi untuk setiap akun uji.
 
 Peserta baru memilih **Daftar akun** di AIRI, mengisi email, lalu memilih **Ajukan akun**. Pengelola memeriksa pengajuan, menyiapkan akses kelas dan menyampaikan detail masuk secara pribadi. Sesudah mendapat akses, peserta memilih **Masuk**. Satu akun kelas dapat dipakai di kedua deployment. [Langkah verifikasi dan pemberian akses](supabase/README.md#pengajuan-akun-kelas)
 

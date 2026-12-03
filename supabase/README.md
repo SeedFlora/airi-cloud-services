@@ -9,7 +9,41 @@ Supabase menjalankan login email dan kata sandi serta PostgreSQL dengan pgvector
 3. Ambil URL proyek dan publishable key dari dashboard Supabase. Set `VITE_CLASSROOM_MODE=1`, `VITE_SUPABASE_URL`, dan `VITE_SUPABASE_PUBLISHABLE_KEY` untuk frontend Vercel. Gunakan URL dan publishable key yang sama pada `SUPABASE_URL` dan `SUPABASE_PUBLISHABLE_KEY` untuk server.
 4. Simpan `SUPABASE_SECRET_KEY` sebagai Secret server di Vercel untuk mengajukan akun, mengatur kuota, dan mencatat metrik agregat melalui RPC. Endpoint catatan dan pencarian vektor memakai JWT peserta agar RLS tetap berlaku. [Panduan API key Supabase](https://supabase.com/docs/guides/getting-started/api-keys)
 
-Untuk menambahkan peserta, jalankan perintah berikut di SQL Editor dengan UUID yang sesuai dari daftar akun Auth. Akun yang belum terdaftar dapat masuk ke Supabase sesuai konfigurasi proyek, lalu akses ruang kelas AIRI ditolak.
+## Beri akses kelas melalui email
+
+Jika akun peserta sudah ada di **Authentication → Users**, pengelola kelas dapat langsung memberi akses ke AIRI.
+
+1. Buka proyek Supabase yang dipakai AIRI. Cocokkan email di **Authentication → Users** dengan daftar peserta kelas.
+2. Buka **SQL Editor → New query** dan salin kedua perintah di bawah. Ganti `peserta@example.com` di kedua tempat dengan email persis dari daftar Users.
+3. Klik **Run**. Perintah pertama menambahkan UID ke daftar anggota. Perintah kedua menampilkan status untuk email tersebut.
+
+```sql
+insert into airi_private.classroom_members (user_id)
+select id
+from auth.users
+where email = 'peserta@example.com'
+on conflict (user_id) do nothing;
+
+select
+  u.email,
+  u.email_confirmed_at is not null as email_terkonfirmasi,
+  m.user_id is not null as anggota_kelas
+from auth.users u
+left join airi_private.classroom_members m on m.user_id = u.id
+where u.email = 'peserta@example.com';
+```
+
+| Hasil di SQL Editor | Langkah berikutnya |
+| --- | --- |
+| `anggota_kelas = true` dan `email_terkonfirmasi = true` | Buka AIRI, pilih **Masuk**, lalu gunakan email dan kata sandi akun tersebut. Jika halaman lama masih menolak akses, muat ulang. |
+| `anggota_kelas = true` dan `email_terkonfirmasi = false` | Akun sudah mendapat akses kelas. Jika proyek mewajibkan konfirmasi email, peserta perlu menyelesaikan konfirmasi sebelum masuk. |
+| Hasil kosong (0 baris) | Periksa proyek dan alamat email di **Authentication → Users**. Jika akunnya belum ada, siapkan akun lebih dahulu, lalu jalankan kembali kedua perintah. |
+
+Kueri ini aman dijalankan lagi untuk peserta yang sama. Perubahan akses berlaku langsung tanpa deploy ulang.
+
+### Beri akses dengan UUID
+
+Jika sudah menyalin **User ID** peserta dari daftar Users, jalankan perintah berikut di SQL Editor.
 
 ```sql
 insert into airi_private.classroom_members (user_id)
@@ -29,7 +63,7 @@ on conflict do nothing;
    order by requested_at;
    ```
 
-3. Untuk peserta yang disetujui, gunakan akun Auth yang ada atau buat akun baru di **Authentication → Users**. Setelah memverifikasi alamatnya, tambahkan UID ke daftar akses AIRI dengan perintah di atas. Sampaikan detail masuk melalui kanal pribadi peserta. Akun yang sudah ada tetap menggunakan kata sandinya sendiri.
+3. Untuk peserta yang disetujui, gunakan akun Auth yang ada atau buat akun baru di **Authentication → Users**. Ikuti [langkah pemberian akses melalui email](#beri-akses-kelas-melalui-email). Sampaikan detail masuk melalui kanal pribadi peserta. Akun yang sudah ada tetap menggunakan kata sandinya sendiri.
 4. Tandai pengajuan yang telah ditinjau menggunakan SQL Editor.
 
    ```sql
