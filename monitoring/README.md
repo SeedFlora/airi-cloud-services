@@ -2,9 +2,29 @@
 
 Vercel menyediakan endpoint `/api/metrics`. Prometheus mengumpulkan sampel berkala, lalu Grafana menjalankan kueri PromQL dan menampilkan hasilnya. Counter agregat berasal dari Supabase sehingga tetap konsisten di antara instance Vercel Functions. Endpoint memerlukan token monitoring tersendiri.
 
+## Membuat token monitoring
+
+Buat `METRICS_TOKEN` saat menyiapkan monitoring. Pilih satu perintah sesuai terminal yang kamu pakai. Keduanya menghasilkan token dari 32 byte acak.
+
+**GitHub Codespaces (Bash).** Jeda berbagi layar, lalu jalankan perintah berikut. Salin 64 karakter yang muncul di terminal.
+
+```bash
+openssl rand -hex 32
+```
+
+**PowerShell di Windows dengan Node.js.** Perintah ini langsung menyalin token ke clipboard.
+
+```powershell
+Set-Clipboard -Value (node -p "require('node:crypto').randomBytes(32).toString('hex')")
+```
+
+Di Vercel, buka proyek AIRI → **Settings → Environment Variables**. Simpan token sebagai `METRICS_TOKEN` dengan tipe **Secret** untuk **Production**, lalu deploy ulang.
+
+Di Grafana Cloud, pilih **Bearer** pada **Metrics Endpoint**. Tempel token yang sama tanpa awalan `Bearer`, lalu klik **Test Connection**.
+
 ## Prometheus dan Grafana lokal
 
-1. Pada project Vercel AIRI, tetapkan `METRICS_TOKEN` sebagai Secret dan deploy. Pakai token khusus monitoring yang panjang dan acak.
+1. Siapkan `METRICS_TOKEN` di Vercel sesuai [langkah pembuatan token](#membuat-token-monitoring).
 2. Di folder ini, buat `.secrets/metrics-token` yang hanya memuat nilai `METRICS_TOKEN`, tanpa awalan `Bearer`. Simpan `GRAFANA_ADMIN_PASSWORD` di `.env` lokal. Kedua lokasi sudah tercantum di `.gitignore`.
 3. Ganti `your-airi-deployment.example.invalid` di `prometheus.yml` dengan hostname deployment. Pilih deployment yang dapat dijangkau scraper. Endpoint sendiri memeriksa bearer token.
 4. Jalankan `docker compose up -d` dari folder ini. Buka `http://localhost:9090/targets` dan cek target `airi`. Port Prometheus dan Grafana hanya dibuka pada loopback.

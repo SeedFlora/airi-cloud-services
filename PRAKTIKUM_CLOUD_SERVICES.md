@@ -67,7 +67,7 @@ Frontend AIRI menggunakan Vue. Vercel menjalankan Qwen2.5-0.5B-Instruct yang dil
 | `VITE_CLASSROOM_SPACE_ORIGIN` | Config | Origin HTTPS aplikasi Static Space |
 | `CLASSROOM_SPACE_ORIGIN` | Config | Origin HTTPS aplikasi Static Space yang sama untuk CORS API |
 | `SUPABASE_SECRET_KEY` | Secret | Secret key Supabase |
-| `METRICS_TOKEN` | Secret | Token acak yang sama pada Vercel dan scraper, minimal 32 byte acak |
+| `METRICS_TOKEN` | Secret | [Buat token monitoring](monitoring/README.md#membuat-token-monitoring) dan pakai nilai yang sama di Vercel dan scraper. |
 
 `VITE_*` adalah konfigurasi publik dari build. Build CPU mengambil model publik dari Hub tanpa token inferensi Hugging Face.
 
