@@ -17,6 +17,14 @@ values ('<uuid-peserta>'::uuid)
 on conflict do nothing;
 ```
 
+## Pendaftaran peserta dengan undangan
+
+1. Terapkan semua migrasi AIRI. Buat kunci acak minimal 32 byte dalam format base64url dan simpan sebagai Secret `AIRI_REGISTRATION_SECRET` di Vercel Production. Simpan salinan di penyimpanan rahasia pengelola untuk membuat undangan.
+2. Dengan kunci yang sama tersedia sebagai variabel lingkungan pada terminal pengelola, jalankan `node scripts/classroom/issue-registration-invite.mjs peserta@example.com 48`. Perintah mengeluarkan satu kode yang berlaku untuk email tersebut selama 48 jam. Rentang durasi 1–168 jam, dengan 48 jam sebagai bawaan.
+3. Kirim kode secara pribadi ke alamat email peserta yang telah diperiksa. Peserta memilih **Daftar akun** di AIRI, menggunakan alamat tersebut, menetapkan kata sandi, dan memasukkan kode. Sesudah pendaftaran berhasil, masuk dengan kata sandi baru.
+
+Saat akun baru dikonfirmasi di transaksi Auth, database menambahkan UID ke daftar kelas berdasarkan penanda yang dipasang server. Pemilik akun Supabase yang sudah ada dapat meminta pengelola menambahkan UID mereka melalui langkah SQL di atas.
+
 ## Uji isolasi dua peserta
 
 1. Masuk sebagai A. Tambahkan catatan yang menyebut kode contoh `KELAS-A-417`.
