@@ -1,12 +1,14 @@
-import { Buffer } from 'node:buffer'
-import { normalizeRegistrationEmail, verifyRegistrationInvitation } from '../_lib/classroom-invitation.js'
+import { env } from 'node:process'
+
 import { ApiError, errorResponse, json, methodNotAllowed, readJson, withClassroomCors } from '../_lib/http.js'
-import { registerClassroomUser } from '../_lib/supabase.js'
+import { requestClassroomRegistration } from '../_lib/supabase.js'
 
 const defaultAppOrigin = 'https://airi-cloud-services.vercel.app'
+const emailLocalPart = /^[\w.!#$%&'*+=?^`{|}~/-]+$/u
+const domainLabel = /^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$/u
 
 function canonicalAppOrigin() {
-  const hostname = process.env.VERCEL_PROJECT_PRODUCTION_URL
+  const hostname = env.VERCEL_PROJECT_PRODUCTION_URL
   if (hostname) {
     const origin = `https://${hostname}`
     if (URL.parse(origin)?.origin === origin)
@@ -15,9 +17,23 @@ function canonicalAppOrigin() {
   return defaultAppOrigin
 }
 
-function validPassword(value) {
-  return typeof value === 'string' && value.isWellFormed() && value.trim() !== ''
-    && !/\p{Cc}/u.test(value) && Buffer.byteLength(value, 'utf8') <= 72 && [...value].length >= 12
+function normalizeRegistrationEmail(value) {
+  if (typeof value !== 'string')
+    return undefined
+  const trimmed = value.trim()
+  if (trimmed.length > 254 || !/^[\x21-\x7E]+$/u.test(trimmed))
+    return undefined
+  const email = trimmed.toLowerCase()
+  const parts = email.split('@')
+  if (parts.length !== 2)
+    return undefined
+  const [local, domain] = parts
+  if (local.length > 64 || !emailLocalPart.test(local) || local.startsWith('.') || local.endsWith('.') || local.includes('..'))
+    return undefined
+  const labels = domain.split('.')
+  if (labels.length < 2 || !labels.every(label => domainLabel.test(label)))
+    return undefined
+  return email
 }
 
 export default {
@@ -27,17 +43,14 @@ export default {
 
     try {
       const body = await readJson(request, 2048)
+      if (Object.keys(body).length !== 1)
+        throw new ApiError(400, 'Pengajuan hanya menerima alamat email.')
       const email = normalizeRegistrationEmail(body.email)
-      const { password, inviteCode } = body
       if (!email)
         throw new ApiError(400, 'Masukkan email yang valid.')
-      if (!validPassword(password))
-        throw new ApiError(400, 'Kata sandi harus memiliki minimal 12 karakter dan maksimal 72 byte UTF-8, tanpa karakter kontrol.')
-      if (!verifyRegistrationInvitation({ email, inviteCode, secret: process.env.AIRI_REGISTRATION_SECRET }))
-        throw new ApiError(403, 'Kode undangan tidak valid atau sudah kedaluwarsa.')
 
-      await registerClassroomUser(email, password)
-      return json({ registered: true }, 201)
+      await requestClassroomRegistration(email)
+      return json({ requested: true }, 202)
     }
     catch (error) {
       return errorResponse(error)

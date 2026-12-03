@@ -4,10 +4,10 @@ Supabase menjalankan login email dan kata sandi serta PostgreSQL dengan pgvector
 
 ## Siapkan proyek
 
-1. Pilih proyek Supabase yang akan menampung lab. Jalankan `migrations/20261201090000_airi_cloud_services.sql` sekali. Jika proyek dipakai bersama aplikasi lain, periksa bahwa nama tabel dan fungsi AIRI belum digunakan dan pertahankan pengaturan Auth yang sudah ada.
+1. Pilih proyek Supabase yang akan menampung lab. Terapkan file di `migrations/` menurut urutan nama. Jika proyek dipakai bersama aplikasi lain, periksa bahwa nama tabel dan fungsi AIRI belum digunakan dan pertahankan pengaturan Auth yang sudah ada.
 2. Buat akun uji A dan B pada menu **Authentication → Users**. Saat menyiapkan akun uji, admin bisa menandai email sebagai sudah dikonfirmasi. Pengiriman undangan atau email konfirmasi ke peserta memerlukan SMTP yang bisa menjangkau alamat mereka. Tambahkan masing-masing UUID akun peserta ke daftar akses AIRI. [Panduan SMTP Supabase](https://supabase.com/docs/guides/auth/auth-smtp)
 3. Ambil URL proyek dan publishable key dari dashboard Supabase. Set `VITE_CLASSROOM_MODE=1`, `VITE_SUPABASE_URL`, dan `VITE_SUPABASE_PUBLISHABLE_KEY` untuk frontend Vercel. Gunakan URL dan publishable key yang sama pada `SUPABASE_URL` dan `SUPABASE_PUBLISHABLE_KEY` untuk server.
-4. Simpan `SUPABASE_SECRET_KEY` sebagai Secret server di Vercel. Endpoint catatan dan pencarian vektor memakai JWT peserta, agar RLS tetap berlaku. Secret hanya diperlukan untuk RPC kuota dan agregat metrik. [Panduan API key Supabase](https://supabase.com/docs/guides/getting-started/api-keys)
+4. Simpan `SUPABASE_SECRET_KEY` sebagai Secret server di Vercel untuk mengajukan akun, mengatur kuota, dan mencatat metrik agregat melalui RPC. Endpoint catatan dan pencarian vektor memakai JWT peserta agar RLS tetap berlaku. [Panduan API key Supabase](https://supabase.com/docs/guides/getting-started/api-keys)
 
 Untuk menambahkan peserta, jalankan perintah berikut di SQL Editor dengan UUID yang sesuai dari daftar akun Auth. Akun yang belum terdaftar dapat masuk ke Supabase sesuai konfigurasi proyek, lalu akses ruang kelas AIRI ditolak.
 
@@ -17,13 +17,28 @@ values ('<uuid-peserta>'::uuid)
 on conflict do nothing;
 ```
 
-## Pendaftaran peserta dengan undangan
+## Pengajuan akun kelas
 
-1. Terapkan semua migrasi AIRI. Buat kunci acak minimal 32 byte dalam format base64url dan simpan sebagai Secret `AIRI_REGISTRATION_SECRET` di Vercel Production. Simpan salinan di penyimpanan rahasia pengelola untuk membuat undangan.
-2. Dengan kunci yang sama tersedia sebagai variabel lingkungan pada terminal pengelola, jalankan `node scripts/classroom/issue-registration-invite.mjs peserta@example.com 48`. Perintah mengeluarkan satu kode yang berlaku untuk email tersebut selama 48 jam. Rentang durasi 1–168 jam, dengan 48 jam sebagai bawaan.
-3. Kirim kode secara pribadi ke alamat email peserta yang telah diperiksa. Peserta memilih **Daftar akun** di AIRI, menggunakan alamat tersebut, menetapkan kata sandi, dan memasukkan kode. Sesudah pendaftaran berhasil, masuk dengan kata sandi baru.
+1. Peserta memilih **Daftar akun** di AIRI, mengisi **Email**, lalu memilih **Ajukan akun**. Aplikasi mengirim `POST /api/classroom/register` dengan `{ "email": "peserta@example.com" }`. `202 Accepted` menandakan pengajuan diterima untuk diperiksa.
+2. Jalankan kueri berikut di SQL Editor sebagai pengelola. Cocokkan alamat email dengan daftar peserta sebelum memberikan akses.
 
-Saat akun baru dikonfirmasi di transaksi Auth, database menambahkan UID ke daftar kelas berdasarkan penanda yang dipasang server. Pemilik akun Supabase yang sudah ada dapat meminta pengelola menambahkan UID mereka melalui langkah SQL di atas.
+   ```sql
+   select email, requested_at
+   from airi_private.classroom_registration_requests
+   where reviewed_at is null
+   order by requested_at;
+   ```
+
+3. Untuk peserta yang disetujui, gunakan akun Auth yang ada atau buat akun baru di **Authentication → Users**. Setelah memverifikasi alamatnya, tambahkan UID ke daftar akses AIRI dengan perintah di atas. Sampaikan detail masuk melalui kanal pribadi peserta. Akun yang sudah ada tetap menggunakan kata sandinya sendiri.
+4. Tandai pengajuan yang telah ditinjau menggunakan SQL Editor.
+
+   ```sql
+   update airi_private.classroom_registration_requests
+   set reviewed_at = now()
+   where email = 'peserta@example.com';
+   ```
+
+RPC `request_airi_classroom_registration` hanya dapat dipanggil oleh `service_role`. Aplikasi menyimpan satu baris per email, dengan batas bersama 120 pengajuan baru per jam dan 400 per 24 jam.
 
 ## Uji isolasi dua peserta
 

@@ -13,9 +13,9 @@ Praktikum BINUS ini menjalankan Project AIRI sebagai aplikasi chat dengan pencar
 
 Buat project kosong jika tersedia. Di SQL Editor, jalankan semua file dalam `supabase/migrations/` berdasarkan urutan nama file. Buka Authentication dan pastikan provider Email aktif. Buat dua pengguna uji melalui **Users → Add user → Create user**, dengan alamat uji berbeda dan **Auto Confirm User**. Masukkan dua UID uji ke daftar akses AIRI sesuai [panduan Supabase](supabase/README.md). Pada project bersama, pertahankan konfigurasi Auth yang dipakai aplikasi lain dan atur akses hanya melalui daftar khusus AIRI.
 
-Peserta baru juga bisa memilih **Daftar akun** di AIRI. Pengelola mengirim kode undangan secara pribadi ke alamat email peserta. Isi email yang diundang, buat kata sandi, masukkan kode, lalu pilih **Daftar** dan **Masuk**. Satu akun kelas dapat dipakai di kedua deployment. [Cara membuat kode undangan](supabase/README.md#pendaftaran-peserta-dengan-undangan).
+Peserta baru memilih **Daftar akun** di AIRI, mengisi email, lalu memilih **Ajukan akun**. Pengelola memeriksa pengajuan, menyiapkan akses kelas dan menyampaikan detail masuk secara pribadi. Sesudah mendapat akses, peserta memilih **Masuk**. Satu akun kelas dapat dipakai di kedua deployment. [Langkah verifikasi dan pemberian akses](supabase/README.md#pengajuan-akun-kelas)
 
-Gunakan [panduan Supabase](supabase/README.md) untuk menjalankan pemeriksaan RLS. Ambil Project URL dan publishable key untuk frontend. Gunakan secret key Supabase untuk RPC kuota dan metrik server. Aplikasi mengirim JWT pemilik akun ke operasi catatan agar Postgres menerapkan RLS.
+Ambil Project URL dan publishable key untuk frontend. Gunakan secret key Supabase untuk RPC pengajuan akun, kuota, dan metrik server. Aplikasi mengirim JWT pemilik akun ke operasi catatan agar Postgres menerapkan RLS. [Panduan pengujian Supabase](supabase/README.md)
 
 ## 3. Siapkan Vercel dan Hugging Face Static Space
 
@@ -29,7 +29,7 @@ Frontend AIRI menggunakan Vue. Browser menjalankan versi Qwen2.5-0.5B-Instruct y
 4. Masukkan variabel Production. Di `VITE_CLASSROOM_API_ORIGIN`, isi origin HTTPS production Vercel tempat API kelas berjalan. Untuk kedua variabel Space, isi origin HTTPS yang sama dari langkah 2. Gunakan origin biasa, seperti `https://app.example.com`, tanpa path, query, atau fragment.
 5. Deploy Vercel dan tunggu status **Ready**. Cocokkan domain Production dengan `VITE_CLASSROOM_API_ORIGIN`. Jika domain berubah, perbarui variabel dan redeploy.
 6. Build dan unggah Static Space. Pilih artefak workflow GitHub dengan SHA yang sudah diuji. Jika menyalin Vercel, gunakan manifest aset dari deployment **Ready** pada SHA tersebut.
-7. Buka deployment Vercel dan aplikasi langsung Space. Uji **Daftar akun** dengan undangan peserta, lalu uji login dan logout pada kedua alamat. Buka halaman pengaturan Space lewat `/#/settings`. Gunakan dua akun untuk membuktikan pembatasan catatan.
+7. Buka deployment Vercel dan aplikasi langsung Space. Uji **Daftar akun** dengan alamat email uji dan pastikan pengajuan masuk ke antrean. Gunakan dua akun terverifikasi untuk menguji login, logout, dan pembatasan catatan. Halaman pengaturan Space tersedia lewat `/#/settings`.
 
 ### Variabel Vercel Production
 
@@ -46,7 +46,6 @@ Frontend AIRI menggunakan Vue. Browser menjalankan versi Qwen2.5-0.5B-Instruct y
 | `CLASSROOM_SPACE_ORIGIN` | Config | Origin HTTPS aplikasi Static Space yang sama untuk CORS API |
 | `SUPABASE_SECRET_KEY` | Secret | Secret key Supabase |
 | `METRICS_TOKEN` | Secret | Token acak yang sama pada Vercel dan scraper, minimal 32 byte acak |
-| `AIRI_REGISTRATION_SECRET` | Secret | Minimal 32 byte acak dengan encoding base64url untuk menandatangani undangan kelas |
 
 `VITE_*` adalah konfigurasi publik dari build. Token inferensi Hugging Face tidak diperlukan saat AIRI memakai model publik di browser.
 
