@@ -2,7 +2,7 @@ begin;
 
 create extension if not exists pgtap with schema extensions;
 set local search_path = public, extensions;
-select plan(8);
+select plan(9);
 
 insert into auth.users (id, email, raw_user_meta_data, raw_app_meta_data, email_confirmed_at)
 values
@@ -39,6 +39,9 @@ select ok(public.is_airi_registration_ready(), 'Server sees the deployed registr
 select ok(has_function_privilege('service_role', 'public.is_airi_registration_ready()', 'execute'), 'Server can check readiness');
 select ok(not has_function_privilege('anon', 'public.is_airi_registration_ready()', 'execute')
   and not has_function_privilege('authenticated', 'public.is_airi_registration_ready()', 'execute'), 'Browser roles cannot call the server readiness RPC');
+set local role service_role;
+select ok(public.is_airi_registration_ready(), 'The service role can check readiness without private schema access');
+reset role;
 
 select * from finish();
 rollback;
