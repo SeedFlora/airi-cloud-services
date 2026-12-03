@@ -158,12 +158,12 @@ const fallback = `Saya belum punya rujukan yang cukup untuk menjawab pertanyaan 
 ${references.admissions} · ${references.support}`
 
 /** Uses the public BINUS sources for explicit commands and clear campus questions. */
-export function answerBinusQuestion(message: string): string | undefined {
+export function answerBinusQuestion(message: string, allowNatural = true): string | undefined {
   const input = message.trim()
   const command = /^\/binus(?:\s|$)/i.test(input)
   const query = command ? input.slice('/binus'.length) : input
   const question = query.normalize('NFKC').toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim()
-  if (!command && (!binusCue.test(question) || /\/binus\b/i.test(message) || referencesClassroomNotes(message)))
+  if (!command && (!allowNatural || !binusCue.test(question) || /\/binus\b/i.test(message) || referencesClassroomNotes(message)))
     return undefined
   if (otherCampus.test(question))
     return fallback

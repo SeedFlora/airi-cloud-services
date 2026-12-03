@@ -4,6 +4,7 @@
 interface ImportMetaEnv {
   readonly VITE_APP_TARGET_HUGGINGFACE_SPACE: string
   readonly VITE_CLASSROOM_MODE?: string
+  readonly VITE_CLASSROOM_CHAT_BACKEND?: string
   readonly VITE_CLASSROOM_LOCAL_AI?: string
   readonly VITE_CLASSROOM_API_ORIGIN?: string
   readonly VITE_CLASSROOM_SPACE_ORIGIN?: string

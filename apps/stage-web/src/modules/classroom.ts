@@ -11,8 +11,12 @@ import { classroomLocalChat, classroomLocalModels, classroomLocalNote } from './
 import { classroomApiOrigin, isClassroomSpace } from './hosting'
 
 export const classroomMode = import.meta.env.VITE_CLASSROOM_MODE === '1'
-export const classroomLocalAi = isClassroomSpace || import.meta.env.VITE_CLASSROOM_LOCAL_AI === '1'
-export const classroomModel = classroomLocalAi ? classroomLocalModel : 'openai/gpt-oss-20b'
+const chatBackend = import.meta.env.VITE_CLASSROOM_CHAT_BACKEND
+const classroomRemoteModel = chatBackend === 'vercel-gateway'
+  ? 'alibaba/qwen3.5-flash'
+  : chatBackend === 'vercel-cpu' ? classroomLocalModel : undefined
+export const classroomLocalAi = classroomRemoteModel !== undefined || isClassroomSpace || import.meta.env.VITE_CLASSROOM_LOCAL_AI === '1'
+export const classroomModel = classroomRemoteModel ?? (classroomLocalAi ? classroomLocalModel : 'openai/gpt-oss-20b')
 
 const supabaseUrl = import.meta.env.VITE_SUPABASE_URL
 const publishableKey = import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY
@@ -27,8 +31,10 @@ export const classroomSession = shallowRef<Session | null>(null)
 export const classroomOwner = computed(() => classroomSession.value ? `classroom:${classroomSession.value.user.id}` : null)
 
 const apiPath = '/api/hf/v1'
+const modelsPath = `${apiPath}/models`
+const chatPath = `${apiPath}/chat/completions`
 const notesPath = '/api/notes'
-const apiRoutes = new Set([`${apiPath}/models`, `${apiPath}/chat/completions`, notesPath])
+const apiRoutes = new Set([modelsPath, chatPath, notesPath])
 const providerId = 'classroom-hf'
 
 export function saveClassroomNote(title: string, content: string) {
@@ -66,17 +72,36 @@ export function installClassroomTransport() {
         return Response.json({ error: { message: 'Akun ini belum memiliki akses ke kelas AIRI.' } }, { status: 403 })
 
       const request = new Request(input instanceof Request ? input : url, init)
-      const modelsPath = `${apiPath}/models`
       const method = url.pathname === modelsPath ? 'GET' : 'POST'
       if (request.method !== method)
         return Response.json({ error: { message: 'Metode HTTP tidak didukung.' } }, { status: 405, headers: { Allow: method } })
       if (url.pathname === modelsPath)
-        return classroomLocalModels()
+        return classroomLocalModels(classroomModel)
 
       // Pin the data request to the same user's token even if the browser session changes while weights load.
-      const token = data.session.access_token
+      const { access_token: token, user } = data.session
       const client = createClient(projectUrl, publicKey, { accessToken: async () => token })
-      return url.pathname === notesPath ? classroomLocalNote(request, client) : classroomLocalChat(request, client)
+      if (url.pathname === notesPath)
+        return classroomLocalNote(request, client)
+      if (!classroomRemoteModel)
+        return classroomLocalChat(request, client)
+
+      return classroomLocalChat(request, client, {
+        model: classroomRemoteModel,
+        complete: (body, signal) => {
+          if (classroomSession.value?.user.id !== user.id)
+            return Promise.resolve(Response.json({ error: { message: 'Masuk kembali untuk melanjutkan.' } }, { status: 401 }))
+
+          return fetchDefault(new URL(chatPath, url), {
+            method: 'POST',
+            headers: { 'Authorization': `Bearer ${token}`, 'Content-Type': 'application/json' },
+            body: JSON.stringify(body),
+            credentials: 'omit',
+            redirect: 'error',
+            signal,
+          })
+        },
+      })
     }
 
     const headers = new Headers(init?.headers ?? (input instanceof Request ? input.headers : undefined))

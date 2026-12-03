@@ -60,4 +60,9 @@ describe('campus answers from BINUS sources', () => {
   ])('leaves %s to general chat or private notes', (message) => {
     expect(answerBinusQuestion(message)).toBeUndefined()
   })
+
+  it('lets an explicit private-note request take precedence over automatic BINUS answers', () => {
+    expect(answerBinusQuestion('Apa fungsi BINUSMAYA?', false)).toBeUndefined()
+    expect(answerBinusQuestion('/binus Apa fungsi BINUSMAYA?', false)).toContain('Learning Management System')
+  })
 })
