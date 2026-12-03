@@ -533,7 +533,8 @@ allowBuilds:
   less: true
   msw: true
   node-pty: true
-  onnxruntime-node: true
+  # The classroom uses the bundled CPU binding. The 1.21.0 postinstall only downloads optional Linux CUDA binaries.
+  onnxruntime-node: false
   protobufjs: true
   sharp: true
   simple-git-hooks: false # [workaround] With `shellEmulator: true`, simple-git-hooks install may fail when no .git dir exists.
