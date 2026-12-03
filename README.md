@@ -14,6 +14,8 @@
 
 <h1 align="center">Project AIRI</h1>
 
+**Praktikum Cloud Services BINUS.** Mulai dari [panduan kelas](PRAKTIKUM_CLOUD_SERVICES.md) atau [unduh PowerPoint](https://raw.githubusercontent.com/SeedFlora/airi-cloud-services/panduan-praktikum-binus/docs/airi-cloud-services-kelas.pptx). Nomor langkah pada panduan sama dengan nomor slide.
+
 <p align="center">Re-creating Neuro-sama, a soul container of AI waifu / virtual characters to bring them into our world.</p>
 
 <p align="center">
