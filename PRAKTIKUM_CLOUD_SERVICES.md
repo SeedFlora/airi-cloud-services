@@ -1,5 +1,7 @@
 # Praktikum Penutup Cloud Services
 
+[Unduh PowerPoint kelas AIRI dan Grafana (.pptx)](https://raw.githubusercontent.com/SeedFlora/airi-cloud-services/panduan-praktikum-binus/docs/airi-cloud-services-kelas.pptx)
+
 Praktikum BINUS ini menjalankan Project AIRI sebagai aplikasi chat dengan pencarian catatan pemilik akun. GitHub menyimpan source. Vercel menjalankan AIRI dan API. Hugging Face Static Space menayangkan build Vue AIRI dan Hub menyediakan model publik. Qwen untuk chat umum berjalan pada CPU Vercel. Granite membuat embedding catatan di browser. Supabase menangani login, PostgreSQL dengan pgvector, dan metrik server.
 
 **Status demo.** Kedua situs publik memakai rilis `39b134f` dan sudah lulus tiga pertanyaan BINUS sehari-hari per situs. Branch ini juga memuat percobaan pencarian semantik. Indeks Supabase sudah terisi dan lulus uji langsung. Preview web masih mengembalikan rujukan umum pada sebagian parafrasa, sehingga fitur semantik belum diaktifkan di produksi. Prometheus mengumpulkan metrik, lalu Grafana menampilkannya.
