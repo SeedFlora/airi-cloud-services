@@ -1,0 +1,230 @@
+[
+  {
+    "id": "campus-paskal-01",
+    "query": "Kalau mau mampir ke BINUS yang di Paskal, masukin nama jalan apa di peta?",
+    "expected_topic_id": "campus-paskal",
+    "category": "positive"
+  },
+  {
+    "id": "campus-paskal-02",
+    "query": "Mau datang ke acara di BINUS Bandung. Alamat kampus Paskalnya gimana ya?",
+    "expected_topic_id": "campus-paskal",
+    "category": "positive"
+  },
+  {
+    "id": "about-binus-01",
+    "query": "BINUS tuh nama lengkap universitasnya apa, sih?",
+    "expected_topic_id": "about-binus",
+    "category": "positive"
+  },
+  {
+    "id": "about-binus-02",
+    "query": "Nama Bina Nusantara biasanya disingkat jadi apa buat universitas itu?",
+    "expected_topic_id": "about-binus",
+    "category": "positive"
+  },
+  {
+    "id": "program-cs-bandung-01",
+    "query": "Anak jurusan komputer BINUS Bandung belajar bikin sistem pintar juga nggak?",
+    "expected_topic_id": "program-cs-bandung",
+    "category": "positive"
+  },
+  {
+    "id": "program-cs-bandung-02",
+    "query": "Di S1 Computer Science BINUS Bandung ada bahasan bikin software dan ngurus basis data?",
+    "expected_topic_id": "program-cs-bandung",
+    "category": "positive"
+  },
+  {
+    "id": "binusmaya-01",
+    "query": "Kalau dosen kasih bahan kuliah online, buka platform BINUS yang mana buat lihatnya?",
+    "expected_topic_id": "binusmaya",
+    "category": "positive"
+  },
+  {
+    "id": "binusmaya-02",
+    "query": "Binus Maya itu tempat akses bahan dari kelas kan? Cara masuk portalnya di mana?",
+    "expected_topic_id": "binusmaya",
+    "category": "positive"
+  },
+  {
+    "id": "library-bandung-01",
+    "query": "Butuh cari jurnal buat tugas di BINUS Bandung, minta bantuan bagian mana?",
+    "expected_topic_id": "library-bandung",
+    "category": "positive"
+  },
+  {
+    "id": "library-bandung-02",
+    "query": "Ada tempat di kampus BINUS Bandung buat baca buku sekaligus konsultasi cari referensi?",
+    "expected_topic_id": "library-bandung",
+    "category": "positive"
+  },
+  {
+    "id": "admissions-procedure-01",
+    "query": "Mau daftar kuliah di BINUS Bandung. Aku mesti mulai dari situs yang mana ya?",
+    "expected_topic_id": "admissions-procedure",
+    "category": "positive"
+  },
+  {
+    "id": "admissions-procedure-02",
+    "query": "Kalau baru mau lihat prosedur masuk S1 BINUS, buka portal apa?",
+    "expected_topic_id": "admissions-procedure",
+    "category": "positive"
+  },
+  {
+    "id": "support-01",
+    "query": "Kalau urusan administrasi sebagai mahasiswa BINUS Bandung, tanya ke bagian apa?",
+    "expected_topic_id": "support",
+    "category": "positive"
+  },
+  {
+    "id": "support-02",
+    "query": "Bagian layanan mahasiswa BINUS yang dulu namanya SSC itu sekarang namanya apa?",
+    "expected_topic_id": "support",
+    "category": "positive"
+  },
+  {
+    "id": "enrichment-01",
+    "query": "Kalau pengin magang sebagai kegiatan belajar dari BINUS, itu masuk jalur program apa?",
+    "expected_topic_id": "enrichment",
+    "category": "positive"
+  },
+  {
+    "id": "enrichment-02",
+    "query": "Selain magang, ada opsi riset dan wirausaha di kegiatan Enrichment BINUS nggak?",
+    "expected_topic_id": "enrichment",
+    "category": "positive"
+  },
+  {
+    "id": "wrong-campus-01",
+    "query": "Gimana caranya pinjam buku dari perpustakaan BINUS Malang?",
+    "expected_topic_id": null,
+    "category": "wrong-campus"
+  },
+  {
+    "id": "wrong-campus-02",
+    "query": "Di mana alamat kampus BINUS Alam Sutera?",
+    "expected_topic_id": null,
+    "category": "wrong-campus"
+  },
+  {
+    "id": "wrong-campus-03",
+    "query": "Kalau mau daftar program Computer Science BINUS Bekasi, portal lokalnya di mana?",
+    "expected_topic_id": null,
+    "category": "wrong-campus"
+  },
+  {
+    "id": "wrong-campus-04",
+    "query": "Apakah koleksi jurnal BINUS Jakarta juga bisa dipakai alumni?",
+    "expected_topic_id": null,
+    "category": "wrong-campus"
+  },
+  {
+    "id": "dynamic-policy-01",
+    "query": "Sekarang parkir mobil di Kampus Paskal kena berapa per jam?",
+    "expected_topic_id": null,
+    "category": "dynamic-policy"
+  },
+  {
+    "id": "dynamic-policy-02",
+    "query": "Hari ini BINUS Support Bandung masih buka sampai jam berapa?",
+    "expected_topic_id": null,
+    "category": "dynamic-policy"
+  },
+  {
+    "id": "dynamic-policy-03",
+    "query": "Tolong pastikan tanggal dan jam TPKS S1 BINUS Bandung gelombang berikutnya.",
+    "expected_topic_id": null,
+    "category": "dynamic-policy"
+  },
+  {
+    "id": "dynamic-policy-04",
+    "query": "Biaya masuk Computer Science BINUS Bandung periode tahun ini berapa rupiah pasnya?",
+    "expected_topic_id": null,
+    "category": "dynamic-policy"
+  },
+  {
+    "id": "dynamic-policy-05",
+    "query": "Apakah jurnal tertentu masih bisa dibuka alumni LKC BINUS Bandung hari ini?",
+    "expected_topic_id": null,
+    "category": "dynamic-policy"
+  },
+  {
+    "id": "ambiguous-01",
+    "query": "Program BINUS gimana ya?",
+    "expected_topic_id": null,
+    "category": "ambiguous"
+  },
+  {
+    "id": "ambiguous-02",
+    "query": "Alamat kampus dan jalur magang BINUS Bandung itu bagaimana?",
+    "expected_topic_id": null,
+    "category": "ambiguous"
+  },
+  {
+    "id": "ambiguous-03",
+    "query": "Tentang BINUS dong.",
+    "expected_topic_id": null,
+    "category": "ambiguous"
+  },
+  {
+    "id": "ambiguous-04",
+    "query": "BINUS Bandung perpustakaan dan pendaftaran, bisa jelasin bareng?",
+    "expected_topic_id": null,
+    "category": "ambiguous"
+  },
+  {
+    "id": "general-01",
+    "query": "Beda virtual machine dengan container apa?",
+    "expected_topic_id": null,
+    "category": "general"
+  },
+  {
+    "id": "general-02",
+    "query": "Bagaimana membaca data CPU dan memori di Grafana?",
+    "expected_topic_id": null,
+    "category": "general"
+  },
+  {
+    "id": "general-03",
+    "query": "Bagaimana memisahkan akses dua pengguna dengan row level security?",
+    "expected_topic_id": null,
+    "category": "general"
+  },
+  {
+    "id": "general-04",
+    "query": "Cara menyimpan file sebelum deploy ke Vercel gimana?",
+    "expected_topic_id": null,
+    "category": "general"
+  },
+  {
+    "id": "general-05",
+    "query": "Apa fungsi LMS di sebuah universitas?",
+    "expected_topic_id": null,
+    "category": "general"
+  },
+  {
+    "id": "private-note-01",
+    "query": "Menurut catatan saya, kode praktikum BINUS yang dipakai berapa?",
+    "expected_topic_id": null,
+    "category": "private-note"
+  },
+  {
+    "id": "private-note-02",
+    "query": "Berdasarkan catatan pribadi, apa yang saya tulis tentang BINUSMAYA?",
+    "expected_topic_id": null,
+    "category": "private-note"
+  },
+  {
+    "id": "personal-status-01",
+    "query": "Bisa cek apa saya sudah lolos TPKS BINUS Bandung?",
+    "expected_topic_id": null,
+    "category": "personal-status"
+  },
+  {
+    "id": "personal-status-02",
+    "query": "Bisa beri tahu sudah lunas apa belum tagihan daftar BINUS saya?",
+    "expected_topic_id": null,
+    "category": "personal-status"
+  }
+]

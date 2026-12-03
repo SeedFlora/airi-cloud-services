@@ -313,7 +313,7 @@ describe('classroom chat with Vercel CPU inference', () => {
 
   it('answers a PDF-based BINUS question before choosing any remote or local model', async () => {
     const { client, from } = localClient([cloudNote])
-    const cpu = { model: classroomLocalModel, complete: vi.fn() }
+    const cpu = { model: classroomLocalModel, complete: vi.fn(), findBinusTopic: vi.fn() }
 
     const response = await chat('Apa itu BINUSMAYA?', client, { stream: true }, cpu)
     const stream = await response.text()
@@ -321,8 +321,49 @@ describe('classroom chat with Vercel CPU inference', () => {
     expect(stream).toContain('Materi Pengetahuan BINUS untuk AIRI, hlm. 3')
     expect(stream).toContain('https://lms.binus.ac.id/')
     expect(cpu.complete).not.toHaveBeenCalled()
+    expect(cpu.findBinusTopic).not.toHaveBeenCalled()
     expect(from).not.toHaveBeenCalled()
     expect(model.embedClassroomLocalText).not.toHaveBeenCalled()
     expect(model.generateClassroomLocalReply).not.toHaveBeenCalled()
+  })
+
+  it('answers a BINUS paraphrase with the PDF citation for a retrieved topic', async () => {
+    const { client, from } = localClient([cloudNote])
+    const prompt = 'Gedung kuliah BINUS di Bandung nempel ke pusat belanja yang mana, ya?'
+    const cpu = { model: classroomLocalModel, complete: vi.fn(), findBinusTopic: vi.fn().mockResolvedValue('campus-paskal') }
+
+    const response = await chat(prompt, client, { stream: true }, cpu)
+    expect(await response.text()).toContain('Materi Pengetahuan BINUS untuk AIRI, hlm. 1')
+    expect(cpu.findBinusTopic).toHaveBeenCalledExactlyOnceWith(prompt, expect.any(AbortSignal))
+    expect(cpu.complete).not.toHaveBeenCalled()
+    expect(from).not.toHaveBeenCalled()
+    expect(model.embedClassroomLocalText).not.toHaveBeenCalled()
+  })
+
+  it('keeps the sourced fallback when vector retrieval is unavailable or identifies an unknown topic', async () => {
+    const { client } = localClient([])
+    const prompt = 'Gedung kuliah BINUS di Bandung nempel ke pusat belanja yang mana, ya?'
+    const cpu = { model: classroomLocalModel, complete: vi.fn(), findBinusTopic: vi.fn() }
+    cpu.findBinusTopic.mockRejectedValueOnce(new Error('network')).mockResolvedValueOnce('unrecognized')
+
+    for (let attempt = 0; attempt < 2; attempt++) {
+      const response = await chat(prompt, client, {}, cpu)
+      expect(await response.text()).toContain('belum punya rujukan yang cukup')
+    }
+    expect(cpu.complete).not.toHaveBeenCalled()
+  })
+
+  it.each([
+    'Berapa tarif parkir Kampus Paskal hari ini?',
+    'Dekat pusat belanja mana gedung kuliah BINUS Malang?',
+    'Apa itu BINUSMAYA? Gimana cara pakai BINUS Support?',
+  ])('keeps the safety fallback without searching vectors for %s', async (prompt) => {
+    const { client } = localClient([])
+    const cpu = { model: classroomLocalModel, complete: vi.fn(), findBinusTopic: vi.fn() }
+
+    const response = await chat(prompt, client, {}, cpu)
+    expect(await response.text()).toContain('belum punya rujukan yang cukup')
+    expect(cpu.findBinusTopic).not.toHaveBeenCalled()
+    expect(cpu.complete).not.toHaveBeenCalled()
   })
 })

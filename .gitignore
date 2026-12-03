@@ -166,3 +166,4 @@ apps/*/src/renderer/public/sherpaw/
 
 # Pinned inference assets staged by the Vercel CPU build
 /model/qwen/
+/model/binus-embedding/

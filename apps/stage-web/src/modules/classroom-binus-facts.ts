@@ -39,6 +39,7 @@ function asksForAdmissionResult(question: string): boolean {
 }
 
 interface BinusTopic {
+  id?: string
   matches: (question: string) => boolean
   answer: string
   pages?: string
@@ -59,6 +60,7 @@ const topics: BinusTopic[] = [
     sources: [references.admissions, references.support],
   },
   {
+    id: 'admissions-procedure',
     matches: question => !asksForAcceptanceDocument(question) && !asksForAdmissionResult(question)
       && /\b(?:kalender admisi|admission calendar|pendaftaran|admisi|tes masuk|tpks|penerimaan mahasiswa)\b/.test(question)
       && /\b(?:kalender|kapan|jadwal|periode|gelombang|cara|prosedur|mulai|cek|lihat|di mana)\b/.test(question)
@@ -74,6 +76,7 @@ const topics: BinusTopic[] = [
     sources: [references.enrichment],
   },
   {
+    id: 'enrichment',
     matches: question => /\benrichment\b/.test(question) && !research.test(question)
       && /\b(?:apa|magang|internship|jalur|pengalaman|hubungan|tujuan)\b/.test(question),
     answer: 'Enrichment memberi mahasiswa kesempatan memperluas pengalaman belajar. Internship atau magang adalah salah satu jalurnya untuk menerapkan keterampilan dalam lingkungan kerja. Jalur lain mencakup Research, Entrepreneurship, Community Development, dan Study Abroad. Cek panduan program dan angkatan untuk persyaratan dan jadwal.',
@@ -87,6 +90,7 @@ const topics: BinusTopic[] = [
     sources: [references.library, references.libraryFacilities],
   },
   {
+    id: 'library-bandung',
     matches: question => library.test(question) && !electronicAccess.test(question) && !serviceHours.test(question)
       && /\b(?:apa|fungsi|layanan|buku|koleksi|referensi|ruang belajar|staf|penelitian)\b/.test(question),
     answer: 'Library and Knowledge Center (LKC) BINUS @Bandung menyediakan sumber cetak dan digital, ruang belajar, dan bantuan staf untuk mencari referensi. Untuk buku atau jurnal tertentu, cek ketersediaannya melalui layanan LKC.',
@@ -100,6 +104,7 @@ const topics: BinusTopic[] = [
     sources: [references.support],
   },
   {
+    id: 'support',
     matches: question => support.test(question) && !serviceHours.test(question) && !personalAccess.test(question)
       && /\b(?:apa|arti|fungsi|layanan|bantu|hubungi|kontak|lokasi|kanal|di mana)\b/.test(question),
     answer: 'BINUS Support adalah layanan informasi akademik dan nonakademik yang sebelumnya bernama Student Services Center (SSC). Gunakan daftar resmi untuk menemukan lokasi dan kanal layanan BINUS @Bandung.',
@@ -113,6 +118,7 @@ const topics: BinusTopic[] = [
     sources: [references.support],
   },
   {
+    id: 'binusmaya',
     matches: question => /\b(?:binusmaya|binus maya|lms binus)\b/.test(question) && !personalAccess.test(question),
     answer: 'BINUSMAYA adalah Learning Management System (LMS) BINUS untuk mengakses materi dan sumber belajar sesuai kelas serta hak akun. Jika materi belum terlihat, periksa mata kuliah dan kelas yang benar, lalu hubungi pengajar bila perlu.',
     pages: '3',
@@ -126,6 +132,7 @@ const topics: BinusTopic[] = [
     sources: [references.computerScience, references.campus],
   },
   {
+    id: 'campus-paskal',
     matches: question => !internetOfThings.test(question)
       && /\b(?:alamat|di mana|lokasi|letak|berada)\b/.test(question)
       && /\b(?:paskal|kampus binus|(?:alamat|di mana|lokasi|letak) binus)\b/.test(question)
@@ -136,6 +143,7 @@ const topics: BinusTopic[] = [
     sources: [references.campus, references.campusAddresses],
   },
   {
+    id: 'program-cs-bandung',
     matches: question => !internetOfThings.test(question)
       && /\b(?:computer science|digital and smart technology|ilmu komputer|informatika)\b/.test(question)
       && /\b(?:bandung|digital and smart technology)\b/.test(question)
@@ -146,6 +154,7 @@ const topics: BinusTopic[] = [
     sources: [references.computerScience, references.computerScienceCampus],
   },
   {
+    id: 'about-binus',
     matches: question => /\b(?:apa itu|apa kepanjangan|what is)\s+(?:binus(?: university)?|universitas bina nusantara)(?:\s+(?:sih|ya))?$/.test(question)
       || /^(?:binus(?: university)?|universitas bina nusantara)(?: itu)? apa(?: sih| ya)?$/.test(question),
     answer: 'BINUS adalah Universitas Bina Nusantara. BINUS @Bandung adalah salah satu kampusnya, dengan Kampus Paskal sebagai lokasi yang dijelaskan dalam materi praktikum.',
@@ -160,6 +169,12 @@ ${references.admissions} · ${references.support}`
 
 /** Uses the public BINUS sources for explicit commands and clear campus questions. */
 export function answerBinusQuestion(message: string, allowNatural = true): string | undefined {
+  return classifyBinusQuestion(message, allowNatural)?.reply
+}
+
+const unsupportedVectorRequest = /\b(?:biaya|harga|tarif|uang pangkal|ukt|beasiswa|akreditasi|peringkat|daya tampung|kuota|parkir|asrama|wifi|transportasi|kantin|tanggal|jam berapa|kapan|tahun ini|hari ini|besok|terbaru|semester ini|nomor (?:wa|telepon)|whatsapp|email pribadi|alumni|nilai|otp|password|kata sandi)\b/
+
+export function classifyBinusQuestion(message: string, allowNatural = true): { reply: string, vectorQuery?: string } | undefined {
   const input = message.trim()
   const command = /^\/binus(?:\s|$)/i.test(input)
   const query = command ? input.slice('/binus'.length) : input
@@ -169,13 +184,24 @@ export function answerBinusQuestion(message: string, allowNatural = true): strin
   if (!command && (!allowNatural || !binusCue.test(question) || /\/binus\b/i.test(message) || referencesClassroomNotes(message)))
     return undefined
   if (otherCampus.test(question))
-    return fallback
+    return { reply: fallback }
 
   const matches = topics.filter(topic => topic.matches(question))
-  if (matches.length !== 1)
-    return fallback
+  if (matches.length === 1)
+    return { reply: renderBinusTopic(matches[0]) }
 
-  const { answer, pages, sources } = matches[0]
+  const isSingleTopic = matches.length === 0 && (query.match(/\?/g)?.length ?? 0) < 2
+  if (!isSingleTopic || question.length < 8 || input.length > 320 || unsupportedVectorRequest.test(question))
+    return { reply: fallback }
+  return { reply: fallback, vectorQuery: input }
+}
+
+export function answerBinusTopic(id: string): string | undefined {
+  const topic = topics.find(topic => topic.id === id)
+  return topic && renderBinusTopic(topic)
+}
+
+function renderBinusTopic({ answer, pages, sources }: BinusTopic): string {
   const material = pages ? `\n\nMateri Pengetahuan BINUS untuk AIRI, hlm. ${pages}` : ''
   const links = sources.map(source => `- ${source}`).join('\n')
   return `${answer}${material}\n\nRujukan resmi BINUS\n\n${links}`
