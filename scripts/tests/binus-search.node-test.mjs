@@ -14,6 +14,8 @@ test('supports campus paraphrases while reserving other requests for the appropr
     assert.equal(readBinusSearch(query)?.topic ?? null, expected, id)
   }
   assert.equal(readBinusSearch('/binus Gimana cari jurnal dari perpustakaan?')?.topic, 'library-bandung')
+  assert.equal(readBinusSearch('Bisa cek akun saya sudah daftar perpustakaan BINUS atau belum?'), undefined)
+  assert.equal(readBinusSearch('Di BINUS, aku buka presensi dan unggah tugas mata kuliah lewat situs yang mana?')?.topic, 'binusmaya')
 })
 
 test('requires a sufficiently close vector and a corroborating Indonesian intent', () => {

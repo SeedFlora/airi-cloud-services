@@ -101,13 +101,13 @@ export function installClassroomTransport() {
       }
       const findBinusTopic = import.meta.env.VITE_AIRI_BINUS_VECTOR_SEARCH === '1'
         ? async (query: string, signal: AbortSignal) => {
-            const response = await postClassroom(binusMaterialPath, { query }, AbortSignal.any([signal, AbortSignal.timeout(16_000)]))
-            if (!response.ok)
-              return
-            const result = await response.json()
-            if (typeof result?.topic_id === 'string')
-              return result.topic_id
-          }
+          const response = await postClassroom(binusMaterialPath, { query }, AbortSignal.any([signal, AbortSignal.timeout(16_000)]))
+          if (!response.ok)
+            return
+          const result = await response.json()
+          if (typeof result?.topic_id === 'string')
+            return result.topic_id
+        }
         : undefined
 
       return classroomLocalChat(request, client, {

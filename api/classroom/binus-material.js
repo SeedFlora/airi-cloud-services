@@ -1,7 +1,11 @@
+import { env } from 'node:process'
+
+/* eslint-disable no-restricted-syntax -- Native Node.js ESM requires the extensions. */
 import { embedBinusQuery } from '../_lib/binus-embedding.js'
 import { readBinusSearch, selectBinusTopic } from '../_lib/binus-search.js'
 import { ApiError, errorResponse, json, methodNotAllowed, readJson, withClassroomCors } from '../_lib/http.js'
 import { requireSession, reserveRequest, sessionData } from '../_lib/supabase.js'
+/* eslint-enable no-restricted-syntax */
 
 export default {
   fetch: withClassroomCors('POST', async (request) => {
@@ -10,7 +14,7 @@ export default {
 
     try {
       const session = await requireSession(request)
-      if (process.env.AIRI_BINUS_VECTOR_SEARCH !== '1')
+      if (env.AIRI_BINUS_VECTOR_SEARCH !== '1')
         throw new ApiError(503, 'Pencarian materi BINUS belum tersedia.')
 
       const body = await readJson(request, 2_048)

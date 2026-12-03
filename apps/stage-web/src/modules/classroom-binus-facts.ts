@@ -7,6 +7,8 @@ const references = {
   computerScienceCampus: '[S1 Computer Science Bandung](https://binus.ac.id/bandung/s1-computer-science/)',
   lms: '[Penjelasan resmi BINUSMAYA](https://binus.ac.id/general-facilities-binusmaya/)',
   lmsSignIn: '[Masuk ke BINUSMAYA](https://lms.binus.ac.id/)',
+  lmsAssignments: '[Panduan melihat tugas di Web LMS](https://support.binus.ac.id/646-167410)',
+  lmsAttendance: '[Panduan cek presensi di Academic Services](https://support.binus.ac.id/797-236358/)',
   library: '[Layanan LKC BINUS @Bandung](https://binus.ac.id/bandung/library-knowledge-center-lkc/)',
   libraryFacilities: '[Koleksi dan fasilitas LKC](https://binus.ac.id/bandung/computer-science/2025/06/23/library-knowledge-center/)',
   admissions: '[Gabung BINUS](https://gabung.binus.ac.id/)',
@@ -17,7 +19,7 @@ const references = {
 }
 
 const binusCue = /\b(?:binus(?:maya|ian)?|bina nusantara|kampus paskal|lkc (?:bandung|paskal)|tpks)\b/
-const otherCampus = /\b(?:alam sutera|bekasi|jakarta|kemanggisan|malang|medan|semarang|senayan|syahdan)\b/
+const otherCampus = /\b(?:alam sutera|bekasi|jakarta|kemanggisan|malang|medan|semarang|senayan|syahdan|surabaya|tangerang)\b/
 const library = /\b(?:lkc|library(?: and)? knowledge center|perpustakaan)\b/
 const electronicAccess = /\b(?:akses|alumni|database|daring|digital|ebooks?|e book|elektronik|jarak jauh|jurnal|koleksi online|online|rumah)\b/
 const serviceHours = /\b(?:buka|cuti bersama|hari libur|jadwal|jam layanan|libur|operasional|tutup)\b/
@@ -120,9 +122,9 @@ const topics: BinusTopic[] = [
   {
     id: 'binusmaya',
     matches: question => /\b(?:binusmaya|binus maya|lms binus)\b/.test(question) && !personalAccess.test(question),
-    answer: 'BINUSMAYA adalah Learning Management System (LMS) BINUS untuk mengakses materi dan sumber belajar sesuai kelas serta hak akun. Jika materi belum terlihat, periksa mata kuliah dan kelas yang benar, lalu hubungi pengajar bila perlu.',
+    answer: 'BINUSMAYA adalah Learning Management System (LMS) BINUS untuk mengakses materi sesuai kelas dan hak akun. Buka Assessment pada Web LMS untuk membuka tugas. Untuk memeriksa status presensi, buka Learning → Attendance Information di BINUSMAYA Academic Services.',
     pages: '3',
-    sources: [references.lms, references.lmsSignIn],
+    sources: [references.lms, references.lmsSignIn, references.lmsAssignments, references.lmsAttendance],
   },
   {
     matches: question => internetOfThings.test(question)
@@ -178,9 +180,8 @@ export function classifyBinusQuestion(message: string, allowNatural = true): { r
   const input = message.trim()
   const command = /^\/binus(?:\s|$)/i.test(input)
   const query = command ? input.slice('/binus'.length) : input
-  const question = query.normalize('NFKC').toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ')
-    .replace(/\b(?:dimana(?:kah)?|di manakah)\b/g, 'di mana')
-    .trim()
+  const normalized = query.normalize('NFKC').toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ')
+  const question = normalized.replace(/\b(?:dimana(?:kah)?|di manakah)\b/g, 'di mana').trim()
   if (!command && (!allowNatural || !binusCue.test(question) || /\/binus\b/i.test(message) || referencesClassroomNotes(message)))
     return undefined
   if (otherCampus.test(question))
