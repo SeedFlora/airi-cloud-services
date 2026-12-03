@@ -1,12 +1,16 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "framework": "vite",
-  "buildCommand": "pnpm run build:web && node scripts/write-airi-static-manifest.mjs && node scripts/stage-airi-cpu-model.mjs --if-enabled",
+  "buildCommand": "pnpm run build:web && node scripts/write-airi-static-manifest.mjs && node scripts/stage-airi-cpu-model.mjs --if-enabled && node scripts/stage-binus-embedding-model.mjs --if-enabled",
   "outputDirectory": "apps/stage-web/dist",
   "functions": {
     "api/hf/v1/chat/completions.js": {
       "maxDuration": 120,
       "includeFiles": "{model/qwen/**/*,node_modules/.pnpm/onnxruntime-node@*/node_modules/onnxruntime-node/bin/napi-v3/linux/x64/*}"
+    },
+    "api/classroom/binus-material.js": {
+      "maxDuration": 25,
+      "includeFiles": "{model/binus-embedding/**/*,node_modules/.pnpm/onnxruntime-node@*/node_modules/onnxruntime-node/bin/napi-v3/linux/x64/*}"
     }
   },
   "rewrites": [

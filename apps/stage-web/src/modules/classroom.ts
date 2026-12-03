@@ -34,6 +34,7 @@ const apiPath = '/api/hf/v1'
 const modelsPath = `${apiPath}/models`
 const chatPath = `${apiPath}/chat/completions`
 const notesPath = '/api/notes'
+const binusMaterialPath = '/api/classroom/binus-material'
 const apiRoutes = new Set([modelsPath, chatPath, notesPath])
 const providerId = 'classroom-hf'
 
@@ -86,21 +87,33 @@ export function installClassroomTransport() {
       if (!classroomRemoteModel)
         return classroomLocalChat(request, client)
 
+      function postClassroom(path: string, body: unknown, signal: AbortSignal) {
+        if (classroomSession.value?.user.id !== user.id)
+          return Promise.resolve(Response.json({ error: { message: 'Masuk kembali untuk melanjutkan.' } }, { status: 401 }))
+        return fetchDefault(new URL(path, url), {
+          method: 'POST',
+          headers: { 'Authorization': `Bearer ${token}`, 'Content-Type': 'application/json' },
+          body: JSON.stringify(body),
+          credentials: 'omit',
+          redirect: 'error',
+          signal,
+        })
+      }
+      const findBinusTopic = import.meta.env.VITE_AIRI_BINUS_VECTOR_SEARCH === '1'
+        ? async (query: string, signal: AbortSignal) => {
+          const response = await postClassroom(binusMaterialPath, { query }, AbortSignal.any([signal, AbortSignal.timeout(16_000)]))
+          if (!response.ok)
+            return
+          const result = await response.json()
+          if (typeof result?.topic_id === 'string')
+            return result.topic_id
+        }
+        : undefined
+
       return classroomLocalChat(request, client, {
         model: classroomRemoteModel,
-        complete: (body, signal) => {
-          if (classroomSession.value?.user.id !== user.id)
-            return Promise.resolve(Response.json({ error: { message: 'Masuk kembali untuk melanjutkan.' } }, { status: 401 }))
-
-          return fetchDefault(new URL(chatPath, url), {
-            method: 'POST',
-            headers: { 'Authorization': `Bearer ${token}`, 'Content-Type': 'application/json' },
-            body: JSON.stringify(body),
-            credentials: 'omit',
-            redirect: 'error',
-            signal,
-          })
-        },
+        complete: (body, signal) => postClassroom(chatPath, body, signal),
+        findBinusTopic,
       })
     }
 

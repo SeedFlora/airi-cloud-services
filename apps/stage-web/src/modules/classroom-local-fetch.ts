@@ -4,7 +4,7 @@ import type { ClassroomNoteSource } from './classroom-local-note-code'
 
 import { shallowRef } from 'vue'
 
-import { answerBinusQuestion } from './classroom-binus-facts'
+import { answerBinusTopic, classifyBinusQuestion } from './classroom-binus-facts'
 import { classroomLocalModel } from './classroom-chat-model'
 import { answerClassroomNoteCode, referencesClassroomNotes } from './classroom-local-note-code'
 
@@ -27,6 +27,7 @@ interface CompletionInfo {
 interface RemoteChat {
   model: string
   complete: (body: { model: string, messages: Message[], stream: boolean, use_notes: false }, signal: AbortSignal) => Promise<Response>
+  findBinusTopic?: (query: string, signal: AbortSignal) => Promise<string | undefined>
 }
 
 type Complete = (signal: AbortSignal, onText: (content: string) => void) => Promise<string>
@@ -215,12 +216,29 @@ export async function classroomLocalChat(request: Request, client: SupabaseClien
   const info = { id: `chatcmpl-${crypto.randomUUID()}`, model: remote?.model ?? classroomLocalModel, created: Math.floor(Date.now() / 1000) }
   const stream = body.stream === true
   try {
-    const sourceReply = answerBinusQuestion(query, body.use_notes !== true)
-    if (sourceReply !== undefined) {
+    const binus = classifyBinusQuestion(query, body.use_notes !== true)
+    if (binus) {
+      const { reply, vectorQuery } = binus
+      async function findReply(signal: AbortSignal) {
+        if (vectorQuery && remote?.findBinusTopic) {
+          const progress = startProgress('Mencari materi BINUS…')
+          try {
+            const topic = await remote.findBinusTopic(vectorQuery, signal).catch(() => undefined)
+            signal.throwIfAborted()
+            const sourcedAnswer = topic && answerBinusTopic(topic)
+            if (sourcedAnswer)
+              return sourcedAnswer
+          }
+          finally {
+            progress.finish()
+          }
+        }
+        return reply
+      }
       request.signal.throwIfAborted()
       return stream
-        ? streamChat(() => Promise.resolve(sourceReply), request.signal, info)
-        : jsonChat(sourceReply, info)
+        ? streamChat(findReply, request.signal, info)
+        : jsonChat(await findReply(request.signal), info)
     }
     const useNotes = typeof body.use_notes === 'boolean' ? body.use_notes : referencesClassroomNotes(query)
     const sources = useNotes ? await contextFor(client, query, request.signal) : []

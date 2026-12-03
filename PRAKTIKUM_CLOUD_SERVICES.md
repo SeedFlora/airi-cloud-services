@@ -1,6 +1,8 @@
 # Praktikum Penutup Cloud Services
 
-Praktikum BINUS ini menjalankan Project AIRI sebagai aplikasi chat dengan pencarian catatan pemilik akun. GitHub menyimpan source. Vercel menjalankan AIRI dan API. Hugging Face Static Space menayangkan build Vue AIRI dan Hub menyediakan model publik. Qwen untuk chat umum berjalan pada CPU Vercel. Granite membuat embedding catatan di browser. Supabase menangani login, PostgreSQL dengan pgvector, dan metrik server. Prometheus mengumpulkan metrik, lalu Grafana menampilkannya.
+Praktikum BINUS ini menjalankan Project AIRI sebagai aplikasi chat dengan pencarian catatan pemilik akun. GitHub menyimpan source. Vercel menjalankan AIRI dan API. Hugging Face Static Space menayangkan build Vue AIRI dan Hub menyediakan model publik. Qwen untuk chat umum berjalan pada CPU Vercel. Granite membuat embedding catatan di browser. Supabase menangani login, PostgreSQL dengan pgvector, dan metrik server.
+
+**Status demo.** Kedua situs publik memakai rilis `39b134f` dan sudah lulus tiga pertanyaan BINUS sehari-hari per situs. Branch ini juga memuat percobaan pencarian semantik. Indeks Supabase sudah terisi dan lulus uji langsung. Preview web masih mengembalikan rujukan umum pada sebagian parafrasa, sehingga fitur semantik belum diaktifkan di produksi. Prometheus mengumpulkan metrik, lalu Grafana menampilkannya.
 
 ## 1. Siapkan source
 
@@ -21,13 +23,13 @@ Ambil Project URL dan publishable key untuk frontend. Gunakan secret key Supabas
 
 ## 3. Siapkan Vercel dan Hugging Face Static Space
 
-Frontend AIRI menggunakan Vue. Vercel menjalankan Qwen2.5-0.5B-Instruct yang dilatih ulang untuk materi cloud memakai ONNX Runtime CPU. Build Vercel mengambil model publik dengan revisi dan SHA-256 yang dipin di GitHub. Kedua situs memakai API Vercel untuk chat umum. Granite membuat embedding 384 dimensi di browser saat catatan disimpan atau dicari. PostgreSQL dengan pgvector mencari catatan milik akun yang sedang masuk melalui RLS.
+Frontend AIRI menggunakan Vue. Vercel menjalankan Qwen2.5-0.5B-Instruct yang dilatih ulang untuk materi cloud memakai ONNX Runtime CPU. Build Vercel mengambil model publik dengan revisi dan SHA-256 yang dipin di GitHub. Kedua situs memakai API Vercel untuk chat umum. Granite membuat embedding 384 dimensi di browser saat catatan disimpan atau dicari. PostgreSQL dengan pgvector mencari catatan milik akun yang sedang masuk melalui RLS. Eksperimen pencarian materi BINUS di branch ini membuat embedding di endpoint preview Vercel dan mencocokkannya dengan indeks materi kampus yang terpisah. Jawaban terverifikasi pada demo mencantumkan halaman PDF dan tautan resmi BINUS.
 
 ### Urutan deploy dari nol
 
 1. Siapkan Supabase dan akun uji. Jalankan migrasi dari `supabase/migrations/` sesuai urutan nama file. Ambil Project URL dan publishable key.
 2. Di Hugging Face, buat Space dengan SDK **Static**. Catat origin HTTPS langsung dari aplikasi Space. Pilih URL yang berakhir `.static.hf.space` untuk deployment standar. URL `huggingface.co/spaces/...` membuka halaman repo Space.
-3. Di Vercel, impor repository GitHub. Gunakan root repository dan Node.js 26.x. Biarkan `vercel.json` menetapkan preset Vite, build, dan output. Perintah build efektif adalah `pnpm run build:web && node scripts/write-airi-static-manifest.mjs && node scripts/stage-airi-cpu-model.mjs --if-enabled`. Output ada di `apps/stage-web/dist`.
+3. Di Vercel, impor repository GitHub. Gunakan root repository dan Node.js 26.x. Biarkan `vercel.json` menetapkan preset Vite, build, dan output. Perintah build efektif adalah `pnpm run build:web && node scripts/write-airi-static-manifest.mjs && node scripts/stage-airi-cpu-model.mjs --if-enabled && node scripts/stage-binus-embedding-model.mjs --if-enabled`. Output ada di `apps/stage-web/dist`.
 4. Masukkan variabel Production. Di `VITE_CLASSROOM_API_ORIGIN`, isi origin HTTPS production Vercel tempat API kelas berjalan. Untuk kedua variabel Space, isi origin HTTPS yang sama dari langkah 2. Gunakan origin biasa, seperti `https://app.example.com`, tanpa path, query, atau fragment.
 5. Deploy Vercel dan tunggu status **Ready**. Cocokkan domain Production dengan `VITE_CLASSROOM_API_ORIGIN`. Jika domain berubah, perbarui variabel dan redeploy.
 6. Build dan unggah Static Space. Pilih artefak workflow GitHub dengan SHA yang sudah diuji. Jika menyalin Vercel, gunakan manifest aset dari deployment **Ready** pada SHA tersebut.
@@ -72,8 +74,17 @@ File `airi-static-manifest.json` tersedia pada root URL produksi. Untuk setiap e
 2. Masuk sebagai akun A. Simpan catatan **Panduan Praktikum Cloud Services** dengan isi sintetis **Kode akses simulasi praktikum adalah CLOUD-863.**
 3. Tanya **Apa kode uji rak buku menurut catatan saya?** Tunggu embedding Granite siap di browser. Buka **Cuplikan catatan rujukan** dan bandingkan isinya dengan jawaban. Supabase memakai fungsi `match_cloud_documents` untuk merangking vektor menurut kemiripan kosinus dengan kebijakan RLS.
 4. Keluar dari A. Masuk sebagai B menggunakan profil terpisah atau jendela privat. Catatan A tidak terlihat. Pertanyaan yang sama tidak boleh mengambil konteks catatan A.
-5. Dari salinan lokal, jalankan `npx supabase init` jika config belum ada, lalu `npx supabase db start` dan `npx supabase test db`. Jalankan Docker lebih dahulu. Demo lokal menjalankan 29 pemeriksaan pgTAP, termasuk pengujian pencarian vektor dan isolasi antar akun.
-6. Untuk fakta kampus, coba **Apa itu BINUSMAYA?**, **BINUS itu apa sih?**, atau **kampus binus lokasi dimana**. Cocokkan jawaban dengan halaman PDF lalu buka tautan sumber resmi. Awalan `/binus` bersifat opsional. AIRI mengenali topik dan beberapa variasi kata dari PDF. Jika topik atau kampus ambigu, sebutkan satu topik dan kampus. Untuk fakta tanpa dukungan materi, AIRI memberi kanal rujukan resmi.
+5. Dari salinan lokal, jalankan `npx supabase init` jika config belum ada, lalu `npx supabase db start` dan `npx supabase test db`. Jalankan Docker lebih dahulu. Tes pgTAP memeriksa pencarian vektor, pembatasan akun kelas, dan isolasi catatan antar akun.
+6. Untuk fakta kampus, coba **Apa itu BINUSMAYA?**, **BINUS itu apa sih?**, atau **kampus binus lokasi dimana**. Cocokkan jawaban dengan halaman PDF lalu buka tautan sumber resmi. Awalan `/binus` bersifat opsional. AIRI produksi memakai aturan topik dan beberapa variasi kata dari PDF. Jika topik atau kampus ambigu, sebutkan satu topik dan kampus. Untuk fakta tanpa dukungan materi, AIRI memberi kanal rujukan resmi.
+
+### Eksperimen isi indeks materi BINUS
+
+1. Jalankan migrasi `20261203120000_airi_binus_material.sql`. Indeks berada di `airi_private.binus_material`; setiap baris menyimpan topik, frasa, dan 384 angka.
+2. Siapkan model pinned dengan `node scripts/stage-binus-embedding-model.mjs`. Jalankan `node scripts/embed-binus-passages.mjs data/airi-binus-material.json binus-material-seed.json`. File hasil memuat `p_rows` dengan 40 vektor dan tidak memuat kredensial.
+3. Sebagai pengelola database, jalankan `select public.replace_airi_binus_material($airi$<isi array p_rows>$airi$::jsonb);` melalui Supabase SQL Editor. Salin hanya array `p_rows` dari file hasil. Fungsi mengembalikan `40` dan mengganti seluruh korpus dalam satu transaksi.
+4. Aktifkan `AIRI_BINUS_VECTOR_SEARCH=1` dan `VITE_AIRI_BINUS_VECTOR_SEARCH=1` hanya untuk deployment uji yang terisolasi. Pertahankan build demo untuk URL produksi.
+5. Tanya **Butuh cari jurnal buat tugas di BINUS Bandung, minta bantuan bagian mana?** Pada uji produksi langsung di Supabase, kandidat `library-bandung` mendapat skor kosinus sekitar 0,881. Pada preview web endpoint memberi HTTP 200 dengan `topic_id: null` dan chat menampilkan rujukan umum; jawaban dengan PDF hlm. 3 belum terbukti lewat alur web tersebut. Pada tab Network, POST `/api/classroom/binus-material` memakai sesi akun kelas.
+6. Jalankan `node --test scripts/tests/binus-search.node-test.mjs`. Jangan menyalin catatan pengguna ke korpus. Catatan memakai tabel dan kebijakan RLS sendiri.
 
 Untuk chat umum, mulai percakapan baru dan coba **Apa itu cloud computing?**. Qwen menghasilkan jawaban umum di Vercel. Uji di kedua situs dan cek bahwa browser tidak mengunduh berkas bobot Qwen 632 MB. Untuk memakai catatan, sebutkan catatan di pertanyaan. API chat juga menerima pilihan `use_notes`.
 
