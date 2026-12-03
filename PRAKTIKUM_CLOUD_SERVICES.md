@@ -6,12 +6,25 @@ Praktikum BINUS ini menjalankan Project AIRI sebagai aplikasi chat dengan pencar
 
 ## 1. Siapkan source
 
-1. Buka repository praktikum yang dibagikan dosen. Clone branch `panduan-praktikum-binus` untuk panduan dan notebook. Gunakan SHA pada `main` ketika mengulang deployment pengajar.
-2. Gunakan Git, Node.js 26 dan pnpm sesuai `packageManager` di `package.json`.
-3. Jalankan `corepack enable`, `pnpm install --frozen-lockfile`, lalu `pnpm run build:web`. Output ada di `apps/stage-web/dist`.
-4. Kenali `vercel.json`, `api/`, `supabase/`, dan `monitoring/`. Lihat tiap perubahan dari upstream sebelum menyalin pengaturan ke proyek akhir.
+Buka repositori praktikum dan pilih branch `panduan-praktikum-binus` untuk panduan dan notebook. Untuk Codespace baru, pilih **Code → Codespaces → Create codespace**. Jika Codespace sudah tersedia, buka kembali dari daftar **Codespaces**. Di terminal Bash, jalankan `git branch --show-current` dan pastikan hasilnya `panduan-praktikum-binus`.
 
-Jika memakai Codespaces, pilih branch `panduan-praktikum-binus` lalu **Code → Codespaces → Create codespace**. GitHub sudah menyalin branch ke workspace. Buka terminal Bash, cek `node --version`, gunakan Node 26 dan pnpm sesuai `package.json`, lalu jalankan langkah instalasi dan build di atas. Gunakan `cat vercel.json` untuk membaca konfigurasi. Uji alur klasikal lengkap melalui URL Vercel setelah deploy.
+Perbarui branch dan siapkan versi Node serta pnpm yang dipakai praktikum. Langkah ini juga berlaku untuk Codespace lama yang instalasinya terhenti saat mengunduh CUDA.
+
+```bash
+git pull --ff-only
+nvm install 26 && nvm use 26
+npm install --global pnpm@11.24.0
+node --version
+pnpm --version
+```
+
+Pastikan hasilnya `v26.x.x` dan `11.24.0`. Di terminal baru, jalankan kembali `nvm use 26` dan periksa kedua versi. Jika hasilnya berbeda, gunakan `command -v node` dan `command -v pnpm` untuk melihat program yang dipilih melalui PATH.
+
+```bash
+pnpm install --frozen-lockfile && pnpm run build:web
+```
+
+Branch praktikum memakai ONNX Runtime untuk CPU yang sudah disertakan dalam paket. Setelah build berhasil, buka `apps/stage-web/dist/index.html` di Explorer untuk memastikan berkas hasil tersedia. Kenali `vercel.json`, `api/`, `supabase/`, dan `monitoring/`, lalu uji alur aplikasi melalui URL Vercel setelah deploy. Gunakan SHA pada `main` ketika mengulang deployment pengajar.
 
 ## 2. Siapkan Supabase
 
