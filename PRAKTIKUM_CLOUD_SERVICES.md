@@ -13,6 +13,8 @@ Praktikum BINUS ini menjalankan Project AIRI sebagai aplikasi chat dengan pencar
 
 Buat project kosong jika tersedia. Di SQL Editor, jalankan semua file dalam `supabase/migrations/` berdasarkan urutan nama file. Buka Authentication dan pastikan provider Email aktif. Buat dua pengguna uji melalui **Users → Add user → Create user**, dengan alamat uji berbeda dan **Auto Confirm User**. Masukkan dua UID uji ke daftar akses AIRI sesuai [panduan Supabase](supabase/README.md). Pada project bersama, pertahankan konfigurasi Auth yang dipakai aplikasi lain dan atur akses hanya melalui daftar khusus AIRI.
 
+Peserta baru juga bisa memilih **Daftar akun** di AIRI. Pengelola mengirim kode undangan secara pribadi ke alamat email peserta. Isi email yang diundang, buat kata sandi, masukkan kode, lalu pilih **Daftar** dan **Masuk**. Satu akun kelas dapat dipakai di kedua deployment. [Cara membuat kode undangan](supabase/README.md#pendaftaran-peserta-dengan-undangan).
+
 Gunakan [panduan Supabase](supabase/README.md) untuk menjalankan pemeriksaan RLS. Ambil Project URL dan publishable key untuk frontend. Gunakan secret key Supabase untuk RPC kuota dan metrik server. Aplikasi mengirim JWT pemilik akun ke operasi catatan agar Postgres menerapkan RLS.
 
 ## 3. Siapkan Vercel dan Hugging Face Static Space
@@ -31,6 +33,7 @@ Di Vercel, pilih **Add New → Project**, lalu impor repository GitHub. Pakai ro
 | `VITE_SUPABASE_PUBLISHABLE_KEY` | Config | Publishable key Supabase |
 | `SUPABASE_SECRET_KEY` | Secret | Secret key Supabase |
 | `METRICS_TOKEN` | Secret | Token acak yang sama pada scraper, minimal 32 byte acak |
+| `AIRI_REGISTRATION_SECRET` | Secret | Minimal 32 byte acak dengan encoding base64url untuk menandatangani undangan kelas |
 
 Simpan variabel untuk Production. Deploy dan cek status Ready, URL Production, serta log build. Buat deployment baru setelah perubahan variabel.
 

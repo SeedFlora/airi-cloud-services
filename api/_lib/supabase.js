@@ -79,22 +79,59 @@ export async function sessionData(path, session, init) {
   return result.json()
 }
 
-async function adminRpc(name, params) {
+async function adminRequest(path, params, unavailable = 'Layanan kuota dan metrik belum dikonfigurasi.') {
   const key = process.env.SUPABASE_SECRET_KEY || process.env.SUPABASE_SERVICE_ROLE_KEY
   if (!key)
-    throw new ApiError(503, 'Layanan kuota dan metrik belum dikonfigurasi.')
+    throw new ApiError(503, unavailable)
 
   const headers = new Headers({ apikey: key, 'Content-Type': 'application/json' })
   if (!key.startsWith('sb_secret_'))
     headers.set('Authorization', `Bearer ${key}`)
-  const result = await fetchSupabase(`/rest/v1/rpc/${name}`, {
+  return fetchSupabase(path, {
     method: 'POST',
     headers,
     body: JSON.stringify(params),
   })
+}
+
+async function adminRpc(name, params) {
+  const result = await adminRequest(`/rest/v1/rpc/${name}`, params)
   if (!result.ok)
     throw new ApiError(503, 'Layanan kuota dan metrik belum tersedia.')
   return result.status === 204 ? null : result.json()
+}
+
+const registrationUnavailable = 'Pendaftaran kelas belum tersedia. Coba lagi nanti.'
+const registrationRateLimited = 'Terlalu banyak permintaan pendaftaran. Coba lagi nanti.'
+const duplicateRegistrationCodes = new Set(['email_exists', 'user_already_exists'])
+
+export async function registerClassroomUser(email, password) {
+  const readiness = await adminRequest('/rest/v1/rpc/is_airi_registration_ready', {}, registrationUnavailable).catch(() => null)
+  if (readiness?.status === 429)
+    throw new ApiError(429, registrationRateLimited)
+  if (!readiness?.ok || await readiness.json().catch(() => false) !== true)
+    throw new ApiError(503, registrationUnavailable)
+
+  const result = await adminRequest('/auth/v1/admin/users', {
+    email,
+    password,
+    email_confirm: true,
+    app_metadata: { airi_classroom_registration: true },
+  }, registrationUnavailable).catch(() => {
+    throw new ApiError(503, registrationUnavailable)
+  })
+  if (result.status === 429)
+    throw new ApiError(429, registrationRateLimited)
+
+  const data = await result.json().catch(() => null)
+  if (result.ok && isRecord(data) && typeof data.id === 'string' && data.id)
+    return
+  const code = isRecord(data) ? data.error_code : undefined
+  if ([400, 409, 422].includes(result.status) && duplicateRegistrationCodes.has(code))
+    throw new ApiError(409, 'Email ini sudah memiliki akun. Gunakan menu Masuk.')
+  if ([400, 422].includes(result.status) && code === 'weak_password')
+    throw new ApiError(400, 'Kata sandi belum cukup kuat. Gunakan kombinasi yang lebih sulit ditebak.')
+  throw new ApiError(503, registrationUnavailable)
 }
 
 export async function reserveRequest(userId) {

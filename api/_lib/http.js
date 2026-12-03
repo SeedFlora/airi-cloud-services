@@ -32,8 +32,12 @@ function readClassroomSpaceOrigin() {
     return url.origin
 }
 
-/** @param {'GET' | 'POST'} method @param {(request: Request) => Response | Promise<Response>} handle */
-export function withClassroomCors(method, handle) {
+/**
+ * @param {'GET' | 'POST'} method
+ * @param {(request: Request) => Response | Promise<Response>} handle
+ * @param {{ canonicalOrigin?: string }} [options]
+ */
+export function withClassroomCors(method, handle, { canonicalOrigin } = {}) {
   const classroomSpaceOrigin = readClassroomSpaceOrigin()
   return async function (request) {
     const origin = request.headers.get('Origin')
@@ -55,11 +59,11 @@ export function withClassroomCors(method, handle) {
           headers.set('Access-Control-Allow-Methods', method)
           headers.set('Access-Control-Allow-Headers', 'Authorization, Content-Type')
           headers.set('Access-Control-Max-Age', '600')
-          response = new Response(null, { status: 204 })
+          response = new Response(null, { status: 204, headers: { 'Cache-Control': 'no-store' } })
         }
       }
     }
-    else if (origin && origin !== new URL(request.url).origin) {
+    else if (origin && (origin !== new URL(request.url).origin || (canonicalOrigin && origin !== canonicalOrigin))) {
       response = errorResponse(new ApiError(403, 'Origin yang meminta akses tidak diizinkan.'))
     }
 
