@@ -2,7 +2,7 @@ import type { InferenceServiceProvider } from '../../libs/providers/types'
 
 import { createPinia, setActivePinia } from 'pinia'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { createApp, nextTick } from 'vue'
+import { createApp, isReactive, nextTick } from 'vue'
 
 import { useSyncPreferencesStore } from '../sync-preferences'
 import { useProviderConfigStore } from './config'
@@ -127,6 +127,25 @@ describe('provider config store', () => {
     vi.clearAllMocks()
     vi.unstubAllGlobals()
     vi.useRealTimers()
+  })
+
+  it('returns cloneable existing provider data when classroom initialization repeats', () => {
+    const store = installStore()
+    const providerId = 'classroom-hf'
+    const config = { baseUrl: 'https://example.com/v1', model: 'example-model', options: { enabled: true } }
+    store.ensureProvider(providerId, 'openai-compatible', config)
+    expect(isReactive(store.getProvider(providerId))).toBe(true)
+
+    const existing = store.ensureProvider(providerId, 'openai-compatible', { model: 'unused-default' })
+
+    expect(structuredClone(existing)).toEqual({
+      id: providerId,
+      definitionId: 'openai-compatible',
+      config,
+      status: 'unconfigured',
+      configuredBy: 'user',
+    })
+    expect(store.getProviderConfig(providerId)).toEqual(config)
   })
 
   it('sends no request while the provider sync is off on this device', async () => {

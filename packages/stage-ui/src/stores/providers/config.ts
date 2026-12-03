@@ -8,7 +8,7 @@ import { useDebounceFn, useIntervalFn, useLocalStorage } from '@vueuse/core'
 import { isEqual } from 'es-toolkit'
 import { nanoid } from 'nanoid'
 import { defineStore, getActivePinia } from 'pinia'
-import { computed, shallowRef, watch } from 'vue'
+import { computed, shallowRef, toRaw, watch } from 'vue'
 
 import { client } from '../../composables/api'
 import { getDefinedProvider } from '../../libs/providers'
@@ -223,8 +223,9 @@ export const useProviderConfigStore = defineStore('provider-config', () => {
 
   function ensureProvider(providerId: string, definitionId: string, config: Record<string, unknown> = {}) {
     const current = providers.value[providerId]
+    // The synchronization plugin clones action results. A hydrated provider wraps plain stored data in a Vue proxy.
     if (current)
-      return current
+      return toRaw(current)
 
     const definition = getDefinedProvider(definitionId)
     if (!definition)
