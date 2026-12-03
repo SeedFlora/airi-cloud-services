@@ -1,0 +1,178 @@
+WEBVTT
+
+00:00:00.000 --> 00:00:02.630
+Masuk ke AIRI sebagai akun A.
+
+00:00:02.630 --> 00:00:07.130
+Di jendela browser biasa, buka alamat
+Production milik kelompok Anda.
+
+00:00:07.130 --> 00:00:10.650
+Klik kolom Email dan masukkan email akun
+A.
+
+00:00:10.650 --> 00:00:13.140
+Isi sandi A, lalu klik Masuk.
+
+00:00:13.140 --> 00:00:15.160
+Tunggu formulir login tertutup.
+
+00:00:15.160 --> 00:00:18.300
+Cari tombol Catatan saya dan Keluar.
+
+00:00:18.300 --> 00:00:24.691
+Biarkan jendela ini terbuka supaya sesi
+A tetap tersedia saat menguji peserta B.
+
+00:00:25.200 --> 00:00:28.070
+Uji jawaban Qwen untuk chat umum.
+
+00:00:28.070 --> 00:00:31.420
+Pada sesi peserta A, klik kotak chat
+AIRI.
+
+00:00:31.420 --> 00:00:36.712
+Ketik pertanyaan pada slide tentang
+pengertian komputasi awan, lalu tekan
+
+00:00:36.712 --> 00:00:37.840
+Enter sekali.
+
+00:00:37.840 --> 00:00:39.840
+Tunggu sampai jawaban selesai.
+
+00:00:39.840 --> 00:00:45.265
+Periksa apakah model menyebut sumber
+daya melalui internet, misalnya server
+
+00:00:45.265 --> 00:00:46.590
+atau penyimpanan.
+
+00:00:46.590 --> 00:00:51.393
+Simpan jawaban yang muncul pada
+deployment kelompok sebagai bukti
+
+00:00:51.393 --> 00:00:52.259
+pengujian.
+
+00:00:52.700 --> 00:00:55.880
+Tanya lokasi kampus tanpa mengetik
+/binus.
+
+00:00:55.880 --> 00:01:00.906
+Masih di kotak chat, ketik pertanyaan
+lokasi kampus BINUS seperti di layar,
+
+00:01:00.906 --> 00:01:02.210
+lalu tekan Enter.
+
+00:01:02.210 --> 00:01:07.320
+Baca keterangan Kampus Paskal di Bandung
+serta nomor halaman rujukan.
+
+00:01:07.320 --> 00:01:13.080
+Buka PDF kelas pada halaman satu untuk
+mencocokkan nama kampus dan alamat.
+
+00:01:13.080 --> 00:01:18.505
+Untuk pertanyaan lain, sebutkan kampus
+dan topik yang ingin Anda periksa.
+
+00:01:26.100 --> 00:01:28.570
+Simpan catatan pribadi A.
+
+00:01:28.570 --> 00:01:31.040
+Klik Catatan saya di sesi akun A.
+
+00:01:31.040 --> 00:01:34.940
+Pada Judul, ketik Panduan Praktikum
+Cloud Services.
+
+00:01:34.940 --> 00:01:39.900
+Salin kalimat berisi kode simulasi dari
+slide ke kolom Isi catatan.
+
+00:01:39.900 --> 00:01:45.550
+Klik Simpan catatan, lalu tunggu
+judulnya muncul pada bagian Tersimpan.
+
+00:01:45.550 --> 00:01:50.850
+Klik judul tersebut untuk memastikan
+kalimat dan kode tersimpan secara
+
+00:01:50.850 --> 00:01:51.627
+lengkap.
+
+00:01:52.100 --> 00:01:54.730
+Bandingkan jawaban dengan kutipan A.
+
+00:01:54.730 --> 00:01:58.380
+Tutup panel catatan dan kembali ke chat
+akun A.
+
+00:01:58.380 --> 00:02:03.290
+Kirim pertanyaan pada slide yang meminta
+kode praktikum menurut catatan Anda.
+
+00:02:03.290 --> 00:02:07.320
+Saat jawaban muncul, klik Cuplikan
+catatan rujukan.
+
+00:02:07.320 --> 00:02:11.460
+Cocokkan kode pada jawaban dengan kode
+di cuplikan.
+
+00:02:11.460 --> 00:02:16.860
+Catat jika model menampilkan kode serta
+judul catatan yang Anda simpan.
+
+00:02:17.300 --> 00:02:19.960
+Ulangi pencarian sebagai akun B.
+
+00:02:19.960 --> 00:02:22.470
+Biarkan akun A di jendela biasa.
+
+00:02:22.470 --> 00:02:27.060
+Tekan Control, Shift, dan N bersamaan
+untuk membuka jendela privat.
+
+00:02:27.060 --> 00:02:32.250
+Buka domain kelompok, masuk sebagai
+peserta B, lalu pilih Catatan saya.
+
+00:02:32.250 --> 00:02:35.020
+Judul milik A harus tidak terlihat.
+
+00:02:35.020 --> 00:02:39.800
+Tutup panel dan ulangi pertanyaan yang
+sama tanpa menyebut kodenya.
+
+00:02:39.800 --> 00:02:44.220
+B seharusnya tidak memperoleh cuplikan
+atau kode privat A.
+
+00:02:44.700 --> 00:02:47.790
+Baca hasil uji akses dari database.
+
+00:02:47.790 --> 00:02:49.950
+Bandingkan dua jendela tadi.
+
+00:02:49.950 --> 00:02:54.450
+Di database, masing-masing peserta
+memiliki identitas yang berbeda.
+
+00:02:54.450 --> 00:02:59.170
+Postgres memeriksa pemilik saat membaca
+maupun mencari catatan.
+
+00:02:59.170 --> 00:03:04.500
+Pada slide, uji database memeriksa
+beberapa operasi antaridentitas.
+
+00:03:04.500 --> 00:03:09.780
+Untuk bukti kelompok, gunakan hasil dari
+dua sesi browser Anda sendiri.
+
+00:03:09.780 --> 00:03:13.779
+Jelaskan siapa yang dapat melihat
+catatan dan mengapa.

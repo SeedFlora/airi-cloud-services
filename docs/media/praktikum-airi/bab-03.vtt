@@ -1,0 +1,208 @@
+WEBVTT
+
+00:00:00.000 --> 00:00:02.790
+Buat proyek Supabase untuk kelompok.
+
+00:00:02.790 --> 00:00:05.820
+Di tab baru, masuk ke dashboard
+Supabase.
+
+00:00:05.820 --> 00:00:08.570
+Anda dapat memilih Continue with GitHub.
+
+00:00:08.570 --> 00:00:13.191
+Klik New project, pilih organisasi
+kelompok, lalu isi nama proyek, kata
+
+00:00:13.191 --> 00:00:15.540
+sandi database dan region terdekat.
+
+00:00:15.540 --> 00:00:18.670
+Simpan kata sandi secara pribadi.
+
+00:00:18.670 --> 00:00:23.596
+Klik Create new project dan tunggu
+sampai status database menunjukkan
+
+00:00:23.596 --> 00:00:25.178
+Healthy atau Active.
+
+00:00:25.600 --> 00:00:28.160
+Temukan lima berkas migrasi.
+
+00:00:28.160 --> 00:00:30.020
+Kembali ke tab Codespaces.
+
+00:00:30.020 --> 00:00:33.850
+Di Explorer, buka folder supabase, lalu
+migrations.
+
+00:00:33.850 --> 00:00:37.180
+Urutkan lima berkas berdasarkan nama
+dari angka terkecil.
+
+00:00:37.180 --> 00:00:41.310
+Buka berkas paling atas, pilih seluruh
+isinya dan salin.
+
+00:00:41.310 --> 00:00:44.150
+Biarkan tab Codespaces terbuka.
+
+00:00:44.150 --> 00:00:49.640
+Anda akan berpindah ke Supabase untuk
+menjalankan berkas ini, lalu kembali
+
+00:00:49.640 --> 00:00:51.753
+mengambil berkas berikutnya.
+
+00:00:58.100 --> 00:01:01.620
+Jalankan SQL satu berkas setiap kali.
+
+00:01:01.620 --> 00:01:06.240
+Di tab proyek Supabase kelompok, buka
+SQL Editor, lalu New query.
+
+00:01:06.240 --> 00:01:10.050
+Tempel isi lengkap berkas migrasi
+pertama dan klik Run.
+
+00:01:10.050 --> 00:01:14.809
+Setelah muncul Success, buat query
+kosong dan salin berkas kedua dari
+
+00:01:14.809 --> 00:01:15.650
+Codespaces.
+
+00:01:15.650 --> 00:01:19.510
+Ulangi sampai kelima berkas selesai
+secara berurutan.
+
+00:01:19.510 --> 00:01:23.209
+Pesan No rows returned wajar ketika
+membuat tabel.
+
+00:01:23.700 --> 00:01:26.420
+Periksa vektor dan aturan pemilik.
+
+00:01:26.420 --> 00:01:29.880
+Di SQL Editor proyek kelompok, pilih New
+query.
+
+00:01:29.880 --> 00:01:34.247
+Pada panduan langkah ini, klik Salin
+kode lengkap lalu tempel kueri
+
+00:01:34.247 --> 00:01:36.250
+pemeriksaan ke editor Supabase.
+
+00:01:36.250 --> 00:01:39.450
+Klik Run dan baca satu baris hasil.
+
+00:01:39.450 --> 00:01:45.266
+Dimensi vektor harus tiga ratus delapan
+puluh empat, aturan akses baris bernilai
+
+00:01:45.266 --> 00:01:47.764
+true, dan jumlah kebijakan empat.
+
+00:01:48.200 --> 00:01:50.310
+Periksa login dengan email.
+
+00:01:50.310 --> 00:01:53.990
+Di proyek Supabase yang sama, buka
+Authentication.
+
+00:01:53.990 --> 00:01:58.660
+Pilih Sign In atau Providers sesuai
+label di layar, lalu klik Email.
+
+00:01:58.660 --> 00:02:01.500
+Temukan pengaturan Enable email
+provider.
+
+00:02:01.500 --> 00:02:05.070
+Aktifkan bila diperlukan dan simpan
+perubahan.
+
+00:02:05.070 --> 00:02:11.230
+Lanjut ketika pilihan login dengan email
+terlihat aktif, agar dua akun uji dapat
+
+00:02:11.230 --> 00:02:12.751
+masuk ke aplikasi.
+
+00:02:13.200 --> 00:02:16.070
+Buat dua akun uji di Authentication.
+
+00:02:16.070 --> 00:02:20.800
+Pada Authentication, pilih Users lalu
+Add user dan Create user.
+
+00:02:20.800 --> 00:02:25.937
+Masukkan email serta kata sandi untuk
+peserta A, centang Auto Confirm User,
+
+00:02:25.937 --> 00:02:27.830
+kemudian klik Create user.
+
+00:02:27.830 --> 00:02:31.990
+Ulangi untuk peserta B dengan email dan
+sandi berbeda.
+
+00:02:31.990 --> 00:02:35.610
+Pastikan keduanya muncul pada daftar
+Users.
+
+00:02:35.610 --> 00:02:39.075
+Bagikan kredensial hanya lewat kanal
+pribadi.
+
+00:02:39.500 --> 00:02:41.960
+Beri A dan B akses ke kelas.
+
+00:02:41.960 --> 00:02:45.690
+Pada Supabase, buka SQL Editor dan pilih
+New query.
+
+00:02:45.690 --> 00:02:48.870
+Dari panduan, salin kedua kueri
+pemberian akses.
+
+00:02:48.870 --> 00:02:53.700
+Ganti kedua contoh alamat email dengan
+email A, lalu klik Run.
+
+00:02:53.700 --> 00:02:56.430
+Ulangi menggunakan email B.
+
+00:02:56.430 --> 00:03:01.820
+Untuk masing-masing akun, periksa bahwa
+email terkonfirmasi dan anggota kelas
+
+00:03:01.820 --> 00:03:05.166
+sama-sama bernilai true sebelum mencoba
+login.
+
+00:03:10.900 --> 00:03:13.900
+Catat URL dan kunci publik proyek.
+
+00:03:13.900 --> 00:03:18.822
+Pada halaman proyek Supabase kelompok,
+klik Connect dan salin Project URL ke
+
+00:03:18.822 --> 00:03:20.510
+catatan pribadi kelompok.
+
+00:03:20.510 --> 00:03:25.275
+Selanjutnya buka Settings, pilih API
+Keys, lalu salin kunci berlabel
+
+00:03:25.275 --> 00:03:26.500
+Publishable key.
+
+00:03:26.500 --> 00:03:29.570
+Simpan bersama alamat proyek tadi.
+
+00:03:29.570 --> 00:03:35.730
+Nanti Anda akan menempelkan kedua nilai
+publik ini ke proyek kelompok di Vercel.

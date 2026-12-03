@@ -1,0 +1,56 @@
+WEBVTT
+
+00:00:00.000 --> 00:00:02.500
+Jika satu pertanyaan chat gagal.
+
+00:00:02.500 --> 00:00:05.830
+Jika chat gagal, biarkan tab AIRI
+terbuka.
+
+00:00:05.830 --> 00:00:09.120
+Salin pertanyaan dan catat waktu serta
+pesan galat.
+
+00:00:09.120 --> 00:00:14.520
+Jika muncul status lima nol tiga, tunggu
+sebentar, lalu coba satu kali lagi.
+
+00:00:14.520 --> 00:00:19.729
+Bila masih gagal, minta pengelola
+mencari permintaan chat pada Vercel Logs
+
+00:00:19.729 --> 00:00:20.850
+di waktu itu.
+
+00:00:20.850 --> 00:00:26.432
+Catat terpisah apakah halaman terbuka,
+jawaban muncul, dan isinya tepat.
+
+00:00:26.900 --> 00:00:30.330
+Simpan hasil yang dapat diperiksa
+kelompok lain.
+
+00:00:30.330 --> 00:00:35.177
+Simpan alamat aplikasi kelompok, lalu
+buka lewat jendela privat untuk
+
+00:00:35.177 --> 00:00:36.950
+memeriksa halaman masuk.
+
+00:00:36.950 --> 00:00:42.743
+Kumpulkan hasil chat umum, jawaban BINUS
+dengan rujukan, dan uji catatan dari
+
+00:00:42.743 --> 00:00:44.170
+akun A serta B.
+
+00:00:44.170 --> 00:00:47.630
+Sertakan grafik dengan waktu dan satuan.
+
+00:00:47.630 --> 00:00:53.562
+Untuk Colab, lampirkan nama adapter dan
+perbandingan jawaban sebelum dan sesudah
+
+00:00:53.562 --> 00:00:57.512
+latihan supaya kelompok lain dapat
+mengulang ujinya.

@@ -1,0 +1,237 @@
+WEBVTT
+
+00:00:00.000 --> 00:00:02.170
+Buat Space milik kelompok.
+
+00:00:02.170 --> 00:00:06.957
+Setelah chat Vercel berhasil, buka
+tautan Buat Space dan masuk ke Hugging
+
+00:00:06.957 --> 00:00:07.460
+Face.
+
+00:00:07.460 --> 00:00:11.010
+Pengguna baru memilih Sign Up dan
+memverifikasi email.
+
+00:00:11.010 --> 00:00:13.440
+Kembali ke formulir.
+
+00:00:13.440 --> 00:00:18.090
+Pilih pemilik, tulis nama unik, pilih
+SDK Static dan templat Blank.
+
+00:00:18.090 --> 00:00:20.420
+Pilih Public, lalu klik Create Space.
+
+00:00:20.420 --> 00:00:24.830
+Halaman milik kelompok kini memiliki tab
+App dan Files.
+
+00:00:25.300 --> 00:00:27.990
+Salin alamat aplikasi Space.
+
+00:00:27.990 --> 00:00:32.800
+Pada halaman Space kelompok, klik menu
+titik tiga di samping tab Files.
+
+00:00:32.800 --> 00:00:34.460
+Pilih Embed this Space.
+
+00:00:34.460 --> 00:00:40.160
+Cari baris Direct URL, klik Copy, lalu
+simpan alamat itu di catatan kelompok.
+
+00:00:40.160 --> 00:00:44.960
+Catat juga nama pemilik dan nama Space
+yang dipisahkan garis miring.
+
+00:00:44.960 --> 00:00:49.433
+Kedua informasi ini dipakai pada tempat
+yang berbeda.
+
+00:00:57.700 --> 00:01:00.490
+Izinkan Space memanggil Vercel.
+
+00:01:00.490 --> 00:01:05.210
+Pada proyek Vercel kelompok, buka
+Settings lalu Environment Variables.
+
+00:01:05.210 --> 00:01:09.440
+Cari variabel origin Space untuk
+Production seperti pada slide.
+
+00:01:09.440 --> 00:01:15.409
+Jika kosong atau keliru, tempel Direct
+URL yang disalin dari Hugging Face, lalu
+
+00:01:15.409 --> 00:01:16.110
+simpan.
+
+00:01:16.110 --> 00:01:21.380
+Hanya jika berubah, buka menu deployment
+Production dan klik Redeploy.
+
+00:01:21.380 --> 00:01:24.620
+Tunggu Ready sebelum menguji dari Space.
+
+00:01:25.100 --> 00:01:27.860
+Isi empat variabel build di GitHub.
+
+00:01:27.860 --> 00:01:32.915
+Pada fork GitHub kelompok, klik
+Settings, buka Secrets and variables,
+
+00:01:32.915 --> 00:01:35.010
+lalu Actions dan Variables.
+
+00:01:35.010 --> 00:01:37.250
+Klik New repository variable.
+
+00:01:37.250 --> 00:01:42.371
+Untuk setiap nama di slide, salin
+namanya ke Name dan isi Value sesuai
+
+00:01:42.371 --> 00:01:43.040
+proyek.
+
+00:01:43.040 --> 00:01:48.444
+Masukkan URL serta kunci publik
+Supabase, alamat Production Vercel, dan
+
+00:01:48.444 --> 00:01:49.940
+Direct URL Space.
+
+00:01:49.940 --> 00:01:52.647
+Periksa keempat nama pada daftar.
+
+00:01:53.100 --> 00:01:55.780
+Beri izin unggah untuk satu Space.
+
+00:01:55.780 --> 00:02:00.190
+Di Hugging Face, buka Access Tokens dan
+klik Create new token.
+
+00:02:00.190 --> 00:02:03.580
+Pilih Fine-grained dan beri nama yang
+mudah dikenali.
+
+00:02:03.580 --> 00:02:09.224
+Pada izin repositori, pilih hanya Space
+kelompok dan aktifkan akses tulis untuk
+
+00:02:09.224 --> 00:02:10.420
+repositori itu.
+
+00:02:10.420 --> 00:02:14.490
+Jeda berbagi layar sebelum membuat dan
+menyalin token.
+
+00:02:14.490 --> 00:02:17.233
+Setelah itu kembali ke tab GitHub.
+
+00:02:17.700 --> 00:02:20.090
+Simpan token di Secrets GitHub.
+
+00:02:20.090 --> 00:02:25.595
+Di fork GitHub kelompok, buka Settings,
+lalu Secrets and variables, Actions, dan
+
+00:02:25.595 --> 00:02:26.590
+tab Secrets.
+
+00:02:26.590 --> 00:02:28.550
+Klik New repository secret.
+
+00:02:28.550 --> 00:02:31.330
+Salin nama variabel dari slide ke Name.
+
+00:02:31.330 --> 00:02:36.645
+Tempel token unggah Hugging Face ke
+kolom Secret dan klik Add secret.
+
+00:02:36.645 --> 00:02:37.830
+Tutup tampilan token.
+
+00:02:37.830 --> 00:02:42.182
+Nama secret muncul di daftar tanpa
+menampilkan isinya.
+
+00:02:42.700 --> 00:02:45.680
+Jalankan build untuk Space kelompok.
+
+00:02:45.680 --> 00:02:47.800
+Buka Actions pada fork kelompok.
+
+00:02:47.800 --> 00:02:50.860
+Aktifkan workflow jika GitHub
+memintanya.
+
+00:02:50.860 --> 00:02:55.250
+Pilih Build AIRI for Hugging Face Spaces
+lalu klik Run workflow.
+
+00:02:55.250 --> 00:02:57.020
+Pilih cabang praktikum.
+
+00:02:57.020 --> 00:03:01.960
+Pada kolom tujuan, isi pemilik garis
+miring nama Space kelompok.
+
+00:03:01.960 --> 00:03:06.694
+Klik Run workflow di dalam formulir dan
+tunggu run baru muncul.
+
+00:03:07.200 --> 00:03:09.380
+Periksa hasil publikasi.
+
+00:03:09.380 --> 00:03:12.520
+Klik run GitHub yang baru dibuat dan
+buka job build.
+
+00:03:12.520 --> 00:03:15.900
+Cari langkah Publish built files to the
+Static Space.
+
+00:03:15.900 --> 00:03:21.704
+Setelah tanda centang hijau muncul,
+pindah ke tab Files pada Space kelompok
+
+00:03:21.704 --> 00:03:23.440
+dan segarkan halaman.
+
+00:03:23.440 --> 00:03:27.870
+Cari README, index.html, dan folder
+assets di tingkat teratas.
+
+00:03:27.870 --> 00:03:32.587
+Tab App akan menampilkan AIRI sesudah
+unggahan tersedia.
+
+00:03:33.100 --> 00:03:35.460
+Uji chat dari alamat Space.
+
+00:03:35.460 --> 00:03:40.542
+Di jendela privat, buka Direct URL Space
+kelompok dan masuk dengan akun kelas
+
+00:03:40.542 --> 00:03:41.630
+yang disetujui.
+
+00:03:41.630 --> 00:03:47.670
+Di tab yang sama, tekan Control, Shift,
+dan I untuk membuka alat pengembang.
+
+00:03:47.670 --> 00:03:49.290
+Pilih Network dan Fetch XHR.
+
+00:03:49.290 --> 00:03:54.450
+Kirim pertanyaan umum, lalu buka request
+completions dan Headers.
+
+00:03:54.450 --> 00:03:59.704
+Periksa status dua ratus, domain Vercel
+kelompok, dan penanda backend
+
+00:03:59.704 --> 00:04:00.647
+vercel-cpu.

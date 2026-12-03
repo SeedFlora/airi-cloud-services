@@ -1,0 +1,56 @@
+WEBVTT
+
+00:00:00.000 --> 00:00:03.050
+Ajukan akses jika belum punya akun
+kelas.
+
+00:00:03.050 --> 00:00:08.425
+Jika belum memiliki akun kelas, buka
+alamat AIRI yang dibagikan pengelola
+
+00:00:08.425 --> 00:00:09.230
+kelompok.
+
+00:00:09.230 --> 00:00:14.023
+Di layar Masuk ke kelas, klik Daftar
+akun dan ketik email yang dipantau
+
+00:00:14.023 --> 00:00:14.790
+pengelola.
+
+00:00:14.790 --> 00:00:16.850
+Klik Ajukan akun.
+
+00:00:16.850 --> 00:00:22.334
+Setelah pesan Pengajuan diterima muncul,
+tunggu petunjuk dari pengelola lewat
+
+00:00:22.334 --> 00:00:25.039
+kanal pribadi sebelum mencoba masuk.
+
+00:00:33.800 --> 00:00:36.830
+Periksa pengajuan dan beri akses
+peserta.
+
+00:00:36.830 --> 00:00:40.970
+Khusus pengelola, buka SQL Editor di
+Supabase.
+
+00:00:40.970 --> 00:00:44.570
+Jalankan bagian SELECT pada panduan
+untuk melihat antrean.
+
+00:00:44.570 --> 00:00:50.493
+Cocokkan email dengan daftar peserta,
+buat pengguna bila perlu, lalu jalankan
+
+00:00:50.493 --> 00:00:52.320
+kueri pemberian akses.
+
+00:00:52.320 --> 00:00:57.360
+Setelah kedua status bernilai true,
+kabari peserta secara pribadi.
+
+00:00:57.360 --> 00:01:02.461
+Perbarui status pengajuan dan cek bahwa
+emailnya keluar dari antrean.

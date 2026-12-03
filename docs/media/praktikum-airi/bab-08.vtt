@@ -1,0 +1,430 @@
+WEBVTT
+
+00:00:00.000 --> 00:00:02.770
+Buka akun Grafana Cloud kelompok.
+
+00:00:02.770 --> 00:00:05.110
+Buka tautan Daftar Grafana Cloud.
+
+00:00:05.110 --> 00:00:08.190
+Jika sudah memiliki akun, pilih Log in.
+
+00:00:08.190 --> 00:00:12.959
+Pengguna baru mengikuti pendaftaran dan
+verifikasi email jika diminta, lalu
+
+00:00:12.959 --> 00:00:14.270
+kembali ke portal.
+
+00:00:14.270 --> 00:00:17.280
+Pada stack kelompok, klik Launch.
+
+00:00:17.280 --> 00:00:23.130
+Tunggu sidebar Grafana muncul dan cari
+Connections, Explore, serta Dashboards.
+
+00:00:23.130 --> 00:00:26.920
+Angka pada arsip pengajar adalah contoh
+penggunaan.
+
+00:00:27.400 --> 00:00:30.480
+Apa yang terjadi setelah trial Grafana?
+
+00:00:30.480 --> 00:00:35.030
+Di portal Grafana Cloud, buka
+Subscription untuk mengetahui status
+
+00:00:35.030 --> 00:00:36.150
+akun kelompok.
+
+00:00:36.150 --> 00:00:41.223
+Pada percobaan standar tanpa pilihan
+paket berbayar, akun kembali ke paket
+
+00:00:41.223 --> 00:00:43.590
+Free saat masa percobaan selesai.
+
+00:00:43.590 --> 00:00:47.520
+Paket Free menyimpan riwayat metrik
+empat belas hari.
+
+00:00:47.520 --> 00:00:52.721
+Dashboard tetap tersimpan dan dapat
+menerima sampel baru selama layanan
+
+00:00:52.721 --> 00:00:54.668
+aktif dalam batas paket.
+
+00:00:55.100 --> 00:00:57.330
+Siapkan token khusus metrik.
+
+00:00:57.330 --> 00:00:59.850
+Siapkan token metrik milik kelompok.
+
+00:00:59.850 --> 00:01:03.940
+Jika sudah tersimpan dan aktif di
+Vercel, gunakan nilai itu.
+
+00:01:03.940 --> 00:01:07.370
+Jika perlu membuatnya, hentikan berbagi
+layar.
+
+00:01:07.370 --> 00:01:13.082
+Buka terminal Bash di Codespaces dan
+jalankan perintah OpenSSL dari slide
+
+00:01:13.082 --> 00:01:14.090
+satu kali.
+
+00:01:14.090 --> 00:01:20.287
+Simpan deretan enam puluh empat karakter
+secara pribadi untuk dipasang di Vercel
+
+00:01:20.287 --> 00:01:21.393
+dan Grafana.
+
+00:01:21.900 --> 00:01:24.620
+Aktifkan token pada API Vercel.
+
+00:01:24.620 --> 00:01:28.570
+Buka Settings dan Environment Variables
+pada proyek Vercel.
+
+00:01:28.570 --> 00:01:33.716
+Bila token metrik belum aktif, tambahkan
+sebagai nilai sensitif pada Production,
+
+00:01:33.716 --> 00:01:34.880
+lalu klik Save.
+
+00:01:34.880 --> 00:01:38.970
+Setelah perubahan, lakukan Redeploy dan
+tunggu Ready.
+
+00:01:38.970 --> 00:01:44.237
+Di tab privat, buka domain kelompok
+dengan akhiran API metrics yang tertera
+
+00:01:44.237 --> 00:01:45.190
+pada slide.
+
+00:01:45.190 --> 00:01:50.283
+Tanpa token, status empat nol satu
+menandakan akses dilindungi.
+
+00:01:50.800 --> 00:01:53.590
+Temukan koneksi Metrics Endpoint.
+
+00:01:53.590 --> 00:01:57.610
+Di stack Grafana kelompok, klik
+Connections lalu Add new connection.
+
+00:01:57.610 --> 00:02:01.770
+Ketik Metrics Endpoint di pencarian dan
+buka integrasinya.
+
+00:02:01.770 --> 00:02:04.130
+Pilih Configuration details.
+
+00:02:04.130 --> 00:02:08.050
+Pada Your scrape jobs, klik Add new
+scrape job.
+
+00:02:08.050 --> 00:02:14.430
+Sebelum lanjut, cari kolom untuk nama,
+URL, interval, dan metode autentikasi.
+
+00:02:14.430 --> 00:02:17.511
+Semua nilai ini merujuk ke layanan
+kelompok.
+
+00:02:18.000 --> 00:02:20.330
+Isi formulir pengambilan metrik.
+
+00:02:20.330 --> 00:02:22.910
+Di Scrape job name, ketik airi.
+
+00:02:22.910 --> 00:02:28.181
+Pada Scrape Job URL, tempel domain
+Production Vercel kelompok dan tambahkan
+
+00:02:28.181 --> 00:02:31.320
+akhiran API metrics yang tertulis di
+layar.
+
+00:02:31.320 --> 00:02:35.380
+Pilih Every minute agar data diambil
+sekali tiap menit.
+
+00:02:35.380 --> 00:02:40.479
+Pilih Bearer, lalu tempel token privat
+pada kolom Bearer Token tanpa
+
+00:02:40.479 --> 00:02:42.691
+menambahkan kata Bearer lagi.
+
+00:02:43.200 --> 00:02:45.700
+Uji koneksi dan simpan job.
+
+00:02:45.700 --> 00:02:48.980
+Dengan formulir lengkap, klik Test
+Connection.
+
+00:02:48.980 --> 00:02:53.370
+Tunggu pesan hijau yang menyatakan
+metrik berhasil diambil dari URL.
+
+00:02:53.370 --> 00:02:58.634
+Klik Save Scrape Job, lalu kembali ke
+Configuration details dan Your scrape
+
+00:02:58.634 --> 00:02:59.180
+jobs.
+
+00:02:59.180 --> 00:03:02.510
+Cari nama airi dan interval satu menit.
+
+00:03:02.510 --> 00:03:07.982
+Bila tes ditolak, cocokkan token Grafana
+dengan nilai Production sebelum
+
+00:03:07.982 --> 00:03:09.632
+mengulangi pengujian.
+
+00:03:10.100 --> 00:03:12.610
+Pastikan sampel tiba berulang.
+
+00:03:12.610 --> 00:03:16.990
+Tunggu kira-kira tiga menit sejak job
+tersimpan, lalu buka Explore.
+
+00:03:16.990 --> 00:03:21.620
+Pilih data source Hosted Prometheus
+milik stack, kemudian klik Code.
+
+00:03:21.620 --> 00:03:24.130
+Salin kueri dari panduan ke editor.
+
+00:03:24.130 --> 00:03:26.970
+Pada Options pilih Type, lalu Instant.
+
+00:03:26.970 --> 00:03:28.770
+Klik Run query.
+
+00:03:28.770 --> 00:03:33.924
+Angka dua atau lebih menunjukkan
+pengambilan berulang, bahkan saat jumlah
+
+00:03:33.924 --> 00:03:35.209
+chat masih nol.
+
+00:03:35.700 --> 00:03:38.050
+Mulai dari dashboard kosong.
+
+00:03:38.050 --> 00:03:42.577
+Di stack Grafana kelompok, buka
+Dashboards, klik New, lalu pilih New
+
+00:03:42.577 --> 00:03:43.350
+dashboard.
+
+00:03:43.350 --> 00:03:46.860
+Di bagian Panel pada sisi kanan, klik
+tanda tambah.
+
+00:03:46.860 --> 00:03:51.690
+Jika antarmuka menampilkan Add
+visualization, gunakan tombol itu.
+
+00:03:51.690 --> 00:03:54.550
+Pilih Configure visualization.
+
+00:03:54.550 --> 00:03:59.764
+Editor terbuka dengan tempat menulis
+kueri di bawah area pratinjau.
+
+00:04:07.400 --> 00:04:10.510
+Pilih sumber dan tempat menulis kueri.
+
+00:04:10.510 --> 00:04:15.515
+Di bagian Data source, pilih Hosted
+Prometheus kelompok yang sudah
+
+00:04:15.515 --> 00:04:17.830
+menampilkan sampel di Explore.
+
+00:04:17.830 --> 00:04:18.730
+Pada kueri A, klik Code.
+
+00:04:18.730 --> 00:04:24.055
+Anda akan menempel kueri untuk panel
+pertama pada langkah berikut.
+
+00:04:24.055 --> 00:04:27.060
+Buka All visualizations dan pilih Time
+series.
+
+00:04:27.060 --> 00:04:31.464
+Kini tersedia pengaturan judul dan
+satuan untuk grafik.
+
+00:04:31.900 --> 00:04:35.660
+Panel 1 · CPU proses pembaca metrik.
+
+00:04:35.660 --> 00:04:39.890
+Pada panel Time series pertama, beri
+judul CPU proses metrik.
+
+00:04:39.890 --> 00:04:44.840
+Tempel kueri CPU dari panduan pada Code
+dan pilih Type Range.
+
+00:04:44.840 --> 00:04:50.090
+Jalankan kueri, lalu atur Unit menjadi
+Percent dengan skala nol sampai seratus.
+
+00:04:50.090 --> 00:04:52.100
+Kembali ke dashboard.
+
+00:04:52.100 --> 00:04:57.347
+Lima persen berarti proses pembaca
+metrik menggunakan rata-rata nol koma
+
+00:04:57.347 --> 00:04:59.586
+nol lima inti selama sampel.
+
+00:05:00.100 --> 00:05:02.970
+Panel 2 · RAM proses pembaca metrik.
+
+00:05:02.970 --> 00:05:06.110
+Tambahkan panel Time series baru.
+
+00:05:06.110 --> 00:05:08.770
+Pilih Hosted Prometheus dan klik Code.
+
+00:05:08.770 --> 00:05:13.909
+Salin kueri RAM dari panduan, tempel ke
+editor, lalu beri judul RAM proses
+
+00:05:13.909 --> 00:05:14.550
+metrik.
+
+00:05:14.550 --> 00:05:20.120
+Pilih unit bytes IEC agar Grafana
+mengubah ukuran ke satuan yang sesuai.
+
+00:05:20.120 --> 00:05:22.670
+Jalankan kueri dan kembali.
+
+00:05:22.670 --> 00:05:27.786
+Grafik ini mengukur memori proses yang
+menjawab permintaan metrik.
+
+00:05:28.300 --> 00:05:31.610
+Panel 3 · Jumlah chat selesai per menit.
+
+00:05:31.610 --> 00:05:36.980
+Tambahkan panel Time series lain dan
+pilih Hosted Prometheus, lalu Code.
+
+00:05:36.980 --> 00:05:39.860
+Tempel kueri untuk jumlah chat selesai
+per menit.
+
+00:05:39.860 --> 00:05:41.730
+Beri judul sesuai slide.
+
+00:05:41.730 --> 00:05:46.295
+Di Unit, masukkan sufiks khusus yang
+tertera agar satuannya permintaan per
+
+00:05:46.295 --> 00:05:46.830
+menit.
+
+00:05:46.830 --> 00:05:49.430
+Jalankan kueri dan kembali.
+
+00:05:49.430 --> 00:05:55.150
+Setiap garis menunjukkan satu hasil
+chat, misalnya sukses atau dibatalkan.
+
+00:05:55.600 --> 00:05:59.020
+Panel 4 · Waktu rata-rata chat sukses.
+
+00:05:59.020 --> 00:06:03.370
+Pada panel Time series keempat, pilih
+Hosted Prometheus dan Code.
+
+00:06:03.370 --> 00:06:06.760
+Salin kueri durasi lengkap dari panduan
+ke editor.
+
+00:06:06.760 --> 00:06:12.401
+Beri judul Durasi rata-rata chat sukses,
+pilih satuan seconds, jalankan kueri,
+
+00:06:12.401 --> 00:06:13.440
+dan kembali.
+
+00:06:13.440 --> 00:06:16.910
+Grafik boleh kosong sebelum ada chat
+sukses.
+
+00:06:16.910 --> 00:06:22.361
+Sesudah dashboard tersimpan, kita akan
+mengirim satu chat untuk melihat
+
+00:06:22.361 --> 00:06:23.425
+perubahannya.
+
+00:06:23.900 --> 00:06:26.560
+Simpan dan buka kembali dashboard.
+
+00:06:26.560 --> 00:06:28.950
+Klik Save di bagian atas dashboard.
+
+00:06:28.950 --> 00:06:34.391
+Isi Title dengan AIRI Pemantauan
+kelompok, pilih folder yang bisa diakses
+
+00:06:34.391 --> 00:06:36.400
+kelompok, lalu klik Save.
+
+00:06:36.400 --> 00:06:40.300
+Kembali ke Dashboards, cari judul tadi
+dan buka kembali.
+
+00:06:40.300 --> 00:06:45.250
+Pilih Last fifteen minutes untuk melihat
+lima belas menit terakhir.
+
+00:06:45.250 --> 00:06:49.636
+Periksa bahwa keempat panel serta
+satuannya masih terlihat.
+
+00:06:50.100 --> 00:06:52.990
+Hubungkan satu jawaban dengan grafik.
+
+00:06:52.990 --> 00:06:58.582
+Ketika sampel awal sudah masuk, buka
+AIRI kelompok sebagai peserta dan ajukan
+
+00:06:58.582 --> 00:07:01.780
+satu pertanyaan umum tentang komputasi
+awan.
+
+00:07:01.780 --> 00:07:04.820
+Tunggu jawaban selesai dan catat
+waktunya.
+
+00:07:04.820 --> 00:07:08.490
+Tunggu satu atau dua kali pengambilan
+sampel.
+
+00:07:08.490 --> 00:07:13.780
+Kembali ke Grafana, klik Refresh, lalu
+cek garis sukses dan latensi.
+
+00:07:13.780 --> 00:07:18.413
+Simpan tangkapan keempat panel bersama
+satuan serta rentang waktunya.

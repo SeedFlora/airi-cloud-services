@@ -1,0 +1,180 @@
+WEBVTT
+
+00:00:00.000 --> 00:00:02.480
+Impor fork Anda ke Vercel.
+
+00:00:02.480 --> 00:00:04.790
+Klik tautan Impor proyek ke Vercel.
+
+00:00:04.790 --> 00:00:10.690
+Masuk melalui Continue with GitHub dan
+izinkan Vercel membaca fork kelompok.
+
+00:00:10.690 --> 00:00:12.980
+Di dashboard, pilih Add New, kemudian
+Project.
+
+00:00:12.980 --> 00:00:18.760
+Pada daftar Import Git Repository, cari
+nama proyek dengan pemilik akun Anda.
+
+00:00:18.760 --> 00:00:24.273
+Klik Import pada baris tersebut dan
+periksa nama pemilik di formulir.
+
+00:00:24.700 --> 00:00:27.680
+Gunakan folder paling atas pada repo.
+
+00:00:27.680 --> 00:00:31.280
+Di formulir impor Vercel, beri nama
+proyek kelompok.
+
+00:00:31.280 --> 00:00:35.410
+Pada Root Directory pertahankan folder
+paling atas repositori.
+
+00:00:35.410 --> 00:00:37.770
+Framework Preset menampilkan Vite.
+
+00:00:37.770 --> 00:00:43.564
+Biarkan kolom pengganti perintah build
+kosong karena pengaturan sudah tersedia
+
+00:00:43.564 --> 00:00:45.450
+pada berkas vercel.json.
+
+00:00:45.450 --> 00:00:50.690
+Periksa sekali lagi bahwa Anda tidak
+memilih subfolder aplikasi sebagai
+
+00:00:50.690 --> 00:00:51.829
+folder utama.
+
+00:00:52.300 --> 00:00:55.110
+Masukkan dua nilai publik Supabase.
+
+00:00:55.110 --> 00:00:58.990
+Di tab impor Vercel, buka Environment
+Variables.
+
+00:00:58.990 --> 00:01:05.040
+Salin nama variabel URL dari panduan ke
+Key dan Project URL Supabase ke Value.
+
+00:01:05.040 --> 00:01:09.876
+Tambahkan pasangan kedua menggunakan
+nama variabel publishable key beserta
+
+00:01:09.876 --> 00:01:12.110
+kunci publik yang tadi disalin.
+
+00:01:12.110 --> 00:01:17.966
+Periksa dua baris tersimpan pada proyek
+Vercel kelompok sebelum melanjutkan.
+
+00:01:18.400 --> 00:01:21.070
+Aktifkan build dan model CPU.
+
+00:01:21.070 --> 00:01:23.620
+Tetap di Environment Variables.
+
+00:01:23.620 --> 00:01:28.286
+Buka kode lengkap pada panduan dan
+masukkan tujuh pasangan pengaturan build
+
+00:01:28.286 --> 00:01:29.080
+dan model.
+
+00:01:29.080 --> 00:01:34.371
+Untuk setiap baris, salin bagian sebelum
+tanda sama dengan ke Name, dan bagian
+
+00:01:34.371 --> 00:01:35.810
+sesudahnya ke Value.
+
+00:01:35.810 --> 00:01:38.490
+Periksa lingkungan Production.
+
+00:01:38.490 --> 00:01:44.623
+Dua variabel dengan akhiran chat backend
+harus sama-sama menunjuk ke vercel-cpu.
+
+00:01:45.100 --> 00:01:48.370
+Simpan kunci server langsung di Vercel.
+
+00:01:48.370 --> 00:01:50.170
+Hentikan berbagi layar.
+
+00:01:50.170 --> 00:01:54.330
+Siapkan kolom bernama
+SUPABASE_SECRET_KEY di Vercel.
+
+00:01:54.330 --> 00:01:59.674
+Beralih ke Supabase, buka Settings lalu
+API Keys, dan salin kunci berlabel
+
+00:01:59.674 --> 00:02:00.350
+Secret.
+
+00:02:00.350 --> 00:02:05.958
+Kembali ke Vercel, tempel nilainya,
+pilih tipe Secret atau aktifkan
+
+00:02:05.958 --> 00:02:09.580
+Sensitive untuk Production, kemudian
+simpan.
+
+00:02:09.580 --> 00:02:14.179
+Pastikan daftar hanya menampilkan nama
+dengan nilainya tersembunyi.
+
+00:02:14.600 --> 00:02:17.160
+Deploy dan periksa unduhan Qwen.
+
+00:02:17.160 --> 00:02:21.670
+Sesudah semua variabel siap, klik Deploy
+pada tab Vercel.
+
+00:02:21.670 --> 00:02:25.840
+Buka deployment yang sedang diproses dan
+pilih Build Logs.
+
+00:02:25.840 --> 00:02:30.290
+Cari nama berkas model Quantized ONNX
+yang ditunjukkan pada slide.
+
+00:02:30.290 --> 00:02:34.370
+Tunggu baris Verified, lalu periksa
+status Ready.
+
+00:02:34.370 --> 00:02:39.841
+Dengan demikian deployment memiliki
+bobot model yang sudah diverifikasi saat
+
+00:02:39.841 --> 00:02:40.475
+build.
+
+00:02:40.900 --> 00:02:43.440
+Buka domain Production kelompok.
+
+00:02:43.440 --> 00:02:47.830
+Di Vercel, buka Deployments dan pilih
+deployment yang berstatus Ready.
+
+00:02:47.830 --> 00:02:53.303
+Pada Source, bandingkan kode commit
+cabang main dengan kode yang tadi Anda
+
+00:02:53.303 --> 00:02:55.010
+catat dari Codespaces.
+
+00:02:55.010 --> 00:02:58.750
+Bila sama, klik domain Production
+kelompok di jendela biasa.
+
+00:02:58.750 --> 00:03:02.460
+Halaman AIRI harus menampilkan Masuk ke
+kelas.
+
+00:03:02.460 --> 00:03:05.451
+Simpan alamat ini untuk pengujian.

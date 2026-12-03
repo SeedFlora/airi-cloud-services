@@ -1,0 +1,180 @@
+WEBVTT
+
+00:00:00.000 --> 00:00:02.950
+Masuk ke GitHub dan buka formulir Fork.
+
+00:00:02.950 --> 00:00:06.000
+Di tab repositori kelas, klik Sign in.
+
+00:00:06.000 --> 00:00:10.740
+Untuk akun baru, pilih Sign up dan ikuti
+petunjuk verifikasi email.
+
+00:00:10.740 --> 00:00:14.210
+Kembali ke tab GitHub yang memuat
+repositori SeedFlora.
+
+00:00:14.210 --> 00:00:16.760
+Klik Fork di kanan atas.
+
+00:00:16.760 --> 00:00:22.234
+Pada formulir Create a new fork,
+pastikan repositori sumber masih AIRI
+
+00:00:22.234 --> 00:00:24.691
+Cloud Services milik SeedFlora.
+
+00:00:25.200 --> 00:00:27.770
+Salin semua branch ke akun Anda.
+
+00:00:27.770 --> 00:00:31.580
+Di formulir Fork, pilih akun Anda pada
+kolom Owner.
+
+00:00:31.580 --> 00:00:33.550
+Pertahankan nama repositori.
+
+00:00:33.550 --> 00:00:39.067
+Kosongkan centang Copy the main branch
+only agar cabang praktikum ikut disalin,
+
+00:00:39.067 --> 00:00:40.790
+lalu klik Create fork.
+
+00:00:40.790 --> 00:00:45.819
+Setelah halaman salinan kelompok
+terbuka, buka menu cabang dan cari
+
+00:00:45.819 --> 00:00:47.710
+panduan praktikum BINUS.
+
+00:00:47.710 --> 00:00:51.423
+Nama pemilik di bagian atas kini akun
+Anda.
+
+00:00:51.900 --> 00:00:54.610
+Buka Codespace dari branch kelas.
+
+00:00:54.610 --> 00:00:56.490
+Mulai dari fork kelompok.
+
+00:00:56.490 --> 00:01:00.918
+Klik nama cabang tepat di atas daftar
+berkas dan pilih panduan praktikum
+
+00:01:00.918 --> 00:01:01.440
+BINUS.
+
+00:01:01.440 --> 00:01:06.977
+Klik tombol Code, buka tab Codespaces,
+lalu pilih Create codespace untuk cabang
+
+00:01:06.977 --> 00:01:07.460
+itu.
+
+00:01:07.460 --> 00:01:10.110
+Tunggu tab baru memuat editor.
+
+00:01:10.110 --> 00:01:13.804
+Daftar berkas proyek akan terlihat di
+panel kiri.
+
+00:01:22.100 --> 00:01:24.900
+Temukan terminal dan folder kerja.
+
+00:01:24.900 --> 00:01:29.750
+Di editor Codespaces, buka menu utama,
+pilih Terminal, lalu New Terminal.
+
+00:01:29.750 --> 00:01:32.110
+Jika diminta memilih, gunakan Bash.
+
+00:01:32.110 --> 00:01:37.260
+Salin blok perintah pada panduan, tempel
+ke terminal, lalu tekan Enter.
+
+00:01:37.260 --> 00:01:42.736
+Periksa tiga hal di hasilnya, yaitu
+folder AIRI Cloud Services, alamat
+
+00:01:42.736 --> 00:01:46.582
+origin milik kelompok, dan nama cabang
+praktikum.
+
+00:01:47.100 --> 00:01:50.060
+Pilih versi Node dan pnpm kelas.
+
+00:01:50.060 --> 00:01:54.900
+Masih di terminal Bash pada folder
+proyek, salin blok pemilihan versi dari
+
+00:01:54.900 --> 00:01:55.560
+panduan.
+
+00:01:55.560 --> 00:02:00.155
+Tempel seluruh blok, tekan Enter, lalu
+tunggu sampai terminal siap menerima
+
+00:02:00.155 --> 00:02:01.140
+perintah lagi.
+
+00:02:01.140 --> 00:02:03.560
+Baca dua baris terakhir.
+
+00:02:03.560 --> 00:02:09.216
+Node harus memakai keluarga versi dua
+puluh enam dan versi pnpm harus sebelas
+
+00:02:09.216 --> 00:02:11.721
+titik dua puluh empat titik nol.
+
+00:02:12.200 --> 00:02:14.820
+Bangun aplikasi dari terminal.
+
+00:02:14.820 --> 00:02:19.545
+Pada terminal Bash di Codespace, tempel
+blok build dari panduan lalu tekan
+
+00:02:19.545 --> 00:02:20.090
+Enter.
+
+00:02:20.090 --> 00:02:23.950
+Biarkan terminal berjalan sampai kembali
+menampilkan prompt.
+
+00:02:23.950 --> 00:02:29.470
+Sesudah muncul pesan Build selesai,
+gunakan Explorer di kiri.
+
+00:02:29.470 --> 00:02:32.170
+Buka folder apps, lalu stage-web, lalu
+dist.
+
+00:02:32.170 --> 00:02:37.169
+Cari berkas index.html sebagai tanda
+halaman web berhasil dibuat.
+
+00:02:37.600 --> 00:02:40.730
+Siapkan main pada fork untuk Vercel.
+
+00:02:40.730 --> 00:02:43.220
+Periksa alamat origin di terminal.
+
+00:02:43.220 --> 00:02:46.360
+Pemiliknya harus akun GitHub kelompok
+Anda.
+
+00:02:46.360 --> 00:02:51.203
+Dari cabang panduan praktikum BINUS,
+jalankan blok pada panduan untuk
+
+00:02:51.203 --> 00:02:53.260
+menyiapkan main bagi Vercel.
+
+00:02:53.260 --> 00:02:57.290
+Bandingkan dua kode commit pendek di
+hasil terminal.
+
+00:02:57.290 --> 00:03:02.987
+Jika keduanya sama, catat kode itu untuk
+memeriksa sumber deployment nanti.
