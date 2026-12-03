@@ -65,4 +65,13 @@ describe('campus answers from BINUS sources', () => {
     expect(answerBinusQuestion('Apa fungsi BINUSMAYA?', false)).toBeUndefined()
     expect(answerBinusQuestion('/binus Apa fungsi BINUSMAYA?', false)).toContain('Learning Management System')
   })
+
+  it.each([
+    ['BINUS itu apa sih?', 'Universitas Bina Nusantara'],
+    ['kampus binus lokasi dimana', 'Paskal Hyper Square'],
+    ['/binus lokasi binus ada dimana', 'Paskal Hyper Square'],
+    ['S1 Informatika BINUS Bandung belajar apa?', 'Digital and Smart Technology'],
+  ])('uses the sourced answer for the common phrasing %s', (message, expected) => {
+    expect(answerBinusQuestion(message)).toContain(expected)
+  })
 })

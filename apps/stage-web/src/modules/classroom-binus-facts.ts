@@ -128,7 +128,7 @@ const topics: BinusTopic[] = [
   {
     matches: question => !internetOfThings.test(question)
       && /\b(?:alamat|di mana|lokasi|letak|berada)\b/.test(question)
-      && /\b(?:paskal|kampus binus(?: di)? bandung|(?:alamat|di mana|lokasi|letak) binus bandung)\b/.test(question)
+      && /\b(?:paskal|kampus binus|(?:alamat|di mana|lokasi|letak) binus)\b/.test(question)
       && !/\b(?:admisi|kalender|pendaftaran)\b/.test(question)
       && !/\b(?:parkir|perpustakaan|lkc|laboratorium|fasilitas|biaya|tarif)\b/.test(question) && !support.test(question),
     answer: 'Kampus Paskal BINUS @Bandung berada di Paskal Hyper Square, Jl. Pasirkaliki No. 25–27, Bandung 40181, Jawa Barat. Jika datang untuk acara, cek ruang dan titik masuk pada undangan.',
@@ -137,7 +137,7 @@ const topics: BinusTopic[] = [
   },
   {
     matches: question => !internetOfThings.test(question)
-      && /\b(?:computer science|digital and smart technology|ilmu komputer)\b/.test(question)
+      && /\b(?:computer science|digital and smart technology|ilmu komputer|informatika)\b/.test(question)
       && /\b(?:bandung|digital and smart technology)\b/.test(question)
       && /\b(?:apa|fokus|bidang|minat|belajar|mempelajari|kurikulum|mata kuliah)\b/.test(question)
       && !/\b(?:biaya|uang pangkal|tarif|kapan masuk)\b/.test(question),
@@ -146,7 +146,8 @@ const topics: BinusTopic[] = [
     sources: [references.computerScience, references.computerScienceCampus],
   },
   {
-    matches: question => /\b(?:apa itu|apa kepanjangan|what is)\s+(?:binus(?: university)?|universitas bina nusantara)(?:\s+(?:sih|ya))?$/.test(question),
+    matches: question => /\b(?:apa itu|apa kepanjangan|what is)\s+(?:binus(?: university)?|universitas bina nusantara)(?:\s+(?:sih|ya))?$/.test(question)
+      || /^(?:binus(?: university)?|universitas bina nusantara)(?: itu)? apa(?: sih| ya)?$/.test(question),
     answer: 'BINUS adalah Universitas Bina Nusantara. BINUS @Bandung adalah salah satu kampusnya, dengan Kampus Paskal sebagai lokasi yang dijelaskan dalam materi praktikum.',
     pages: '1',
     sources: [references.campus, references.campusAddresses],
@@ -162,7 +163,9 @@ export function answerBinusQuestion(message: string, allowNatural = true): strin
   const input = message.trim()
   const command = /^\/binus(?:\s|$)/i.test(input)
   const query = command ? input.slice('/binus'.length) : input
-  const question = query.normalize('NFKC').toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim()
+  const question = query.normalize('NFKC').toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ')
+    .replace(/\b(?:dimana(?:kah)?|di manakah)\b/g, 'di mana')
+    .trim()
   if (!command && (!allowNatural || !binusCue.test(question) || /\/binus\b/i.test(message) || referencesClassroomNotes(message)))
     return undefined
   if (otherCampus.test(question))
